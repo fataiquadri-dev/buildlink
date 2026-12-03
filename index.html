@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildLink: find professionals, materials and equipment for any build</title>
+<meta name="description" content="BuildLink connects clients, contractors, tradespeople, suppliers, equipment owners and transport providers across Nigeria.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#/"><b>Build</b>Link</a>
+  <button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('open')">Menu</button>
+  <nav id="nav">
+    <a href="#/list/pro">Professionals</a><a href="#/list/trade">Tradespeople</a><a href="#/list/design">Designs</a>
+    <a href="#/list/supplier">Suppliers</a><a href="#/list/equipment">Equipment</a><a href="#/list/transport">Transport</a>
+    <a href="#/projects">Projects &amp; jobs</a><span id="auth"></span>
+  </nav>
+</header>
+<main id="app"></main>
+<footer id="contact">
+  <div class="wrap fgrid">
+    <div><div class="logo"><b>Build</b>Link</div><p>One platform connecting the entire built environment.</p></div>
+    <div><h4>Explore</h4><a href="#/list/pro">Professionals</a><a href="#/list/supplier">Suppliers</a><a href="#/list/equipment">Equipment</a><a href="#/projects">Projects &amp; jobs</a></div>
+    <div><h4>Account</h4><a href="#/register">Create free account</a><a href="#/login">Log in</a><a href="#/admin">Admin</a></div>
+    <div><h4>Contact</h4><p>hello@buildlink.example<br>+234 000 000 0000<br>Lagos, Nigeria</p></div>
+  </div>
+  <p class="small wrap">Demo version: listings are sample data. Designs shown may need adaptation and professional approval before construction.</p>
+</footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
