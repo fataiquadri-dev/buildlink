@@ -1,15 +1,9 @@
-# Cytadel setup (about 15 minutes, free)
+# Cytadel setup
 
-1. Create a free project at supabase.com.
-2. SQL Editor > New query > paste all of supabase/schema.sql > Run. (Creates tables, security rules and the photo bucket.)
-3. Project Settings > API: copy the Project URL and the anon public key into js/config.js.
-4. Authentication > URL Configuration: set Site URL to your GitHub Pages address (for example https://yourname.github.io/cytadel/).
-5. Upload this whole folder to your GitHub repo. Settings > Pages > Deploy from branch > main > root.
-6. Make yourself admin: register on the site, then in Supabase SQL Editor run:
+1. Supabase: SQL Editor > run supabase/schema.sql once, then supabase/migration-single-account.sql once.
+2. js/config.js: paste your Supabase URL and anon key (keep your existing file when updating).
+3. Authentication > URL Configuration: Site URL = your live address (Vercel). Add the same address with /** to Redirect URLs.
+4. Make yourself admin (after registering), in SQL Editor:
    update profiles set is_admin = true where id = (select id from auth.users where email = 'YOUR_EMAIL');
-7. Optional: Authentication > SMTP Settings, to send confirmation emails from your own address (the free default has a low email limit).
 
-Notes
-- Professionals sign in with "Log in as a professional", clients with "Log in as a client". Admin can use either.
-- Phone verification, ID/document verification, payments and live chat are not included yet. Documents must go in a private bucket when added.
-- Contact details in the footer (index.html) are placeholders. Replace them.
+Accounts: one account type. Anyone can hire and buy; from the dashboard they can set up a professional profile (portfolio, enquiries, verification).
