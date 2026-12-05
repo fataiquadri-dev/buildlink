@@ -1,2 +1,1 @@
-// Paste your Supabase project values here (Project Settings > API). The anon key is safe to be public.
-window.CYTADEL={url:"YOUR_SUPABASE_URL",key:"YOUR_SUPABASE_ANON_KEY"};
+window.CYTADEL={url:"https://ahhliogaalxjgogiwsuo.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoaGxpb2dhYWx4amdvZ2l3c3VvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MzI0NjQsImV4cCI6MjExMjAwODQ2NH0.5_5E-4PBGMZLsYVayPCdW_KaosdUszo8P6_DUA-b7JI"};
