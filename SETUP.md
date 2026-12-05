@@ -1,9 +1,30 @@
 # Cytadel setup
 
-1. Supabase: SQL Editor > run supabase/schema.sql once, then supabase/migration-single-account.sql once.
-2. js/config.js: paste your Supabase URL and anon key (keep your existing file when updating).
-3. Authentication > URL Configuration: Site URL = your live address (Vercel). Add the same address with /** to Redirect URLs.
-4. Make yourself admin (after registering), in SQL Editor:
-   update profiles set is_admin = true where id = (select id from auth.users where email = 'YOUR_EMAIL');
+## Database (Supabase SQL Editor, run each file ONCE, in this order)
+1. supabase/schema.sql
+2. supabase/migration-single-account.sql
+3. supabase/migration-profile-fields.sql
+4. supabase/migration-stage2.sql   (verification, private contacts, reviews, enquiries, admin tools)
 
-Accounts: one account type. Anyone can hire and buy; from the dashboard they can set up a professional profile (portfolio, enquiries, verification).
+## Site
+- js/config.js: your Supabase URL and anon key (keep your existing file when updating).
+- Authentication > URL Configuration: Site URL = your live address; add the same address + /** to Redirect URLs.
+- Make yourself admin after registering (SQL Editor):
+  update profiles set is_admin = true where id = (select id from auth.users where email = 'YOUR_EMAIL');
+
+## Before real users
+- Turn "Confirm email" back ON (Authentication > Sign In / Providers > Email).
+- Replace hello@cytadel.example and the phone number in index.html, js/app.js (terms and privacy pages).
+- Have a Nigerian lawyer review the Terms and Privacy text in js/app.js.
+- Backups: Supabase > Database > Backups. Check what your plan includes, and export your data regularly.
+
+## Optional email notifications (enquiry received, reply received)
+1. Create a Resend account (resend.com) and an API key. A verified sending domain is needed to email other people.
+2. Supabase > Edge Functions > create function "notify-enquiry", paste supabase/functions/notify-enquiry/index.ts.
+3. Edge Functions > Secrets: RESEND_API_KEY, FROM_EMAIL (for example "Cytadel <hello@yourdomain>"), SITE_URL.
+4. Database > Webhooks > create webhook on table "enquiries", events Insert and Update, type Edge Function, pick notify-enquiry.
+
+## Accounts and verification
+One account type. Anyone can hire; from the dashboard anyone can add a professional profile.
+Verification: documents go to a private bucket and are opened only by admins (Admin panel > Verification requests).
+Automatic NIN checking needs a paid identity-verification provider and a server function. It is not included.
