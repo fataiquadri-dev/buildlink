@@ -105,3 +105,5 @@ dialog{border:0;padding:22px;border-radius:20px;max-width:560px;width:calc(100% 
 .badgeinfo{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;margin-top:16px}.badgeinfo summary{cursor:pointer;font-weight:700;color:var(--n8)}.badgeinfo p{margin:8px 0}
 .legal{max-width:46em}.legal h3{margin-top:22px}
 .strip a{display:block}
+.box.adm{max-width:none;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;border-color:#BFD0F7;background:#F3F7FF}
+.tag.blue{background:#E4EEFF;color:#1D4ED8}.tag.blue .ic{fill:#2A5BD7;stroke:#fff;width:14px;height:14px;vertical-align:-3px}
