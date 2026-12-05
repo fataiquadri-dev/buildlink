@@ -107,3 +107,4 @@ dialog{border:0;padding:22px;border-radius:20px;max-width:560px;width:calc(100% 
 .strip a{display:block}
 .box.adm{max-width:none;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;border-color:#BFD0F7;background:#F3F7FF}
 .tag.blue{background:#E4EEFF;color:#1D4ED8}.tag.blue .ic{fill:#2A5BD7;stroke:#fff;width:14px;height:14px;vertical-align:-3px}
+.vm{display:inline-block;vertical-align:-.08em;margin-left:.28em;line-height:1}.vm .ic{width:.78em;height:.78em;fill:#1D6FEB;stroke:#fff;stroke-width:2.2}
