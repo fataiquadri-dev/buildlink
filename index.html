@@ -11,22 +11,30 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg class="sc" viewBox="0 0 120 120" fill="none"><circle class="glow" cx="60" cy="60" r="46"/><path class="cstroke" d="M86 38A34 34 0 1 0 86 82" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle class="dot" cx="89" cy="60" r="8" fill="#F2A93B"/></svg><div class="swrap"><div class="stitle">CYTADEL</div><div class="stag">THE BUILT ENVIRONMENT,<br>CONNECTED.</div></div></div>
+<script>(function(){var el=document.getElementById("splash");if(!el)return;
+if(sessionStorage.getItem("cytadel_splash_seen")){el.style.display="none";return}
+sessionStorage.setItem("cytadel_splash_seen","1");
+requestAnimationFrame(function(){el.classList.add("play")});
+var dur=matchMedia("(prefers-reduced-motion: reduce)").matches?600:2200;
+setTimeout(function(){el.classList.add("hide");setTimeout(function(){el.remove()},550)},dur);
+})();</script>
 <header class="top">
   <div class="scrim" data-act="menu"></div>
   <div class="bar wrap">
-    <a class="brand" href="#/" aria-label="Cytadel home"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4DB8"/><stop offset="1" stop-color="#0B1B33"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg1)"/><path d="M26 12.5A9.5 9.5 0 1 0 26 27.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="27.5" cy="20" r="3" fill="#F2A93B"/><path d="M12 33h16" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg><span class="wm"><b>Cytadel</b><small>The Built Environment, Connected</small></span></a>
+    <a class="brand" href="#/" aria-label="Cytadel home"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4DB8"/><stop offset="1" stop-color="#0B1B33"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg1)"/><path d="M26 12.5A9.5 9.5 0 1 0 26 27.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="27.5" cy="20" r="3" fill="#F2A93B"/><path d="M12 33h16" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg></a>
     <nav class="links" id="nav" aria-label="Main">
       <a href="#/list/pro">Professionals</a><a href="#/list/trade">Tradespeople</a><a href="#/list/design">Designs</a>
       <a href="#/list/supplier">Suppliers</a><a href="#/list/equipment">Equipment</a><a href="#/list/transport">Transport</a>
       <a href="#/projects">Projects &amp; jobs</a><div id="auth2"></div>
     </nav>
-    <div class="acts">
-      <button class="ib" data-act="home" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
-      <button class="ib" data-act="notifs" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6.5H4c.5-1 2-2.5 2-6.5Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><b id="ndot" class="dot" hidden></b></button>
-      <button class="ib" data-act="search" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+    <nav class="iconnav" aria-label="Primary">
+      <button class="ib navic" data-act="home" data-route="" aria-label="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
+      <button class="ib navic" data-act="discover" data-route="discover" aria-label="Discover"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg></button>
+      <button class="ib navic" data-act="notifs" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6.5H4c.5-1 2-2.5 2-6.5Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><b id="ndot" class="dot" hidden></b></button>
       <span id="auth"></span>
-      <button class="ib menu" data-act="menu" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-    </div>
+      <button class="ib menu navic" data-act="menu" aria-label="Menu" aria-expanded="false" id="menubtn"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    </nav>
   </div>
 </header>
 <div id="ann"></div>
