@@ -111,25 +111,29 @@ dialog{border:0;padding:22px;border-radius:20px;max-width:560px;width:calc(100% 
 .feed-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}.feed-item .k{font-size:.72rem;font-weight:700;color:var(--b6);text-transform:uppercase;letter-spacing:.04em}.feed-item p{margin:4px 0 0;color:var(--mut);font-size:.9rem}
 .notif{padding:12px 14px;border-bottom:1px solid var(--line)}.notif:last-child{border:0}.notif p{margin:2px 0 0;color:var(--mut);font-size:.88rem}
 /* Splash */
-#splash{position:fixed;inset:0;z-index:999;background:radial-gradient(900px 500px at 50% 20%,#132a4d,var(--n9) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s ease,visibility .5s}
+#splash{position:fixed;inset:0;z-index:999;background:var(--n9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;transition:opacity .55s ease,visibility .55s}
+#splash::before{content:"";position:absolute;left:50%;bottom:8%;width:260px;height:70px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(242,169,59,.35),rgba(242,169,59,0) 70%);opacity:0;transition:opacity 1s ease}
+#splash.play::before{opacity:1;transition-delay:1.4s}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-#splash .sc{width:92px;height:92px}
-#splash .glow{fill:none;stroke:#4A7BEF;stroke-width:1;opacity:0;filter:blur(6px)}
-#splash .cstroke{stroke-dasharray:160;stroke-dashoffset:160;filter:drop-shadow(0 0 0 rgba(242,169,59,0))}
-#splash .dot{opacity:0;transform-origin:89px 60px}
-#splash.play .glow{animation:sglow 1.8s ease forwards}
-#splash.play .cstroke{animation:sdraw 1.1s cubic-bezier(.3,.8,.3,1) .25s forwards,sglowstroke 1.8s ease .25s forwards}
-#splash.play .dot{animation:sdot .4s ease 1.3s forwards}
-.swrap{text-align:center;opacity:0;transform:translateY(8px)}
-#splash.play .swrap{animation:sreveal .7s ease 1.5s forwards}
-.stitle{color:#fff;font:800 1.5rem var(--f);letter-spacing:.14em}
-.stag{color:#92A6C4;font-size:.72rem;font-weight:700;letter-spacing:.1em;margin-top:6px;line-height:1.5}
+#splash .sc{width:168px;height:158px;overflow:visible}
+#splash .sfield,#splash .sflare,#splash .sring,#splash .sdotglow,#splash .sdot{opacity:0}
+#splash.play .sfield{animation:sfieldin 1.2s ease forwards}
+#splash.play .sflare{animation:sflarein 1s ease 1.1s forwards}
+#splash.play .sring{animation:sringin .8s cubic-bezier(.2,.8,.2,1) .95s forwards}
+#splash.play .cstroke{animation:sdraw 1s cubic-bezier(.25,.75,.3,1) .15s forwards}
+#splash.play .sdotglow{animation:sdotin .5s ease 1.15s forwards}
+#splash.play .sdot{animation:sdotin .5s ease 1.2s forwards}
+.swrap{text-align:center;opacity:0;transform:translateY(10px)}
+#splash.play .swrap{animation:sreveal .8s ease 1.65s forwards}
+.stitle{color:#fff;font:800 1.6rem var(--f);letter-spacing:.2em}
+.stag{color:#9FB2CE;font-size:.72rem;font-weight:700;letter-spacing:.1em;margin-top:8px;line-height:1.6}
 @keyframes sdraw{to{stroke-dashoffset:0}}
-@keyframes sglowstroke{to{filter:drop-shadow(0 0 7px rgba(242,169,59,.7))}}
-@keyframes sglow{0%{opacity:0}50%{opacity:.35}100%{opacity:0}}
-@keyframes sdot{to{opacity:1}}
+@keyframes sfieldin{to{opacity:1}}
+@keyframes sflarein{0%{opacity:0;transform:scale(.8)}60%{opacity:1}100%{opacity:.85;transform:scale(1)}}
+@keyframes sringin{to{opacity:.55}}
+@keyframes sdotin{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
 @keyframes sreveal{to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important}#splash.play .cstroke{stroke-dashoffset:0;filter:drop-shadow(0 0 7px rgba(242,169,59,.7))}#splash.play .dot,#splash.play .swrap{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;transition:none!important}#splash::before,#splash .sfield,#splash .sflare,#splash .sring,#splash .sdotglow,#splash .sdot,.swrap{opacity:1;transform:none}#splash .cstroke{stroke-dashoffset:0}}
 
 /* Icon nav */
 .iconnav{display:flex;align-items:center;gap:10px;margin-left:auto;justify-content:flex-end}
