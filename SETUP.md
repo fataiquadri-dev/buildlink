@@ -8,6 +8,7 @@
 5. supabase/migration-stage3.sql   (personal/professional mode switch, certificate verification)
 6. supabase/migration-stage4.sql   (live homepage feed)
 7. supabase/migration-stage5.sql   (social feed posts, likes, comments)
+8. supabase/migration-stage6.sql   (optional post location field)
 
 ## Site
 - js/config.js: your Supabase URL and anon key (keep your existing file when updating).
