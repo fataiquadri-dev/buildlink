@@ -44,14 +44,15 @@ function reveal(){const els=document.querySelectorAll(".rv");if(!("IntersectionO
 function timeago(d){const s=(Date.now()-new Date(d))/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return Math.floor(s/86400)+"d ago"}
 function feedItem(p){return`<div class="feed-item"><div class="k">${esc(p.kind)}</div><b>${esc(p.title)}</b><p>${esc(p.city)}, ${esc(p.state)} &middot; ${timeago(p.created_at)}</p><p>${esc((p.description||"").slice(0,140))}${(p.description||"").length>140?"…":""}</p></div>`}
 async function fetchFeed(st){
-let spq=sb.from("social_posts").select("*,profiles(full_name,avatar_url,is_admin)").order("created_at",{ascending:false}).limit(20),pjq=sb.from("posts").select("*").order("created_at",{ascending:false}).limit(8);
-if(st){spq=spq.ilike("location",`%${clean(st)}%`);pjq=pjq.eq("state",st)}
-const[sp,pj]=await Promise.all([spq,pjq]);
+const[sp,pj]=await Promise.all([
+sb.from("social_posts").select("*,profiles(full_name,avatar_url,is_admin)").order("created_at",{ascending:false}).limit(25),
+sb.from("posts").select("*").order("created_at",{ascending:false}).limit(10)]);
 const ids=(sp.data||[]).map(x=>x.id);
 let likes=[],cmts=[];
 if(ids.length){const[lk,cm]=await Promise.all([sb.from("post_likes").select("post_id,user_id").in("post_id",ids),sb.from("post_comments").select("*,profiles(full_name,avatar_url)").in("post_id",ids).order("created_at")]);likes=lk.data||[];cmts=cm.data||[]}
+const near=x=>st&&((x.location&&x.location.toLowerCase().includes(st.toLowerCase()))||x.state===st);
 const items=[...(sp.data||[]).map(p=>({_k:"social",...p,_likes:likes.filter(l=>l.post_id===p.id),_cmts:cmts.filter(c=>c.post_id===p.id)})),...(pj.data||[]).map(p=>({_k:"project",...p}))];
-items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+items.sort((a,b)=>(near(b)-near(a))||(new Date(b.created_at)-new Date(a.created_at)));
 return items.slice(0,20)}
 function socialCard(p){const liked=me&&p._likes.some(l=>l.user_id===me.id),cn=p._cmts.length,au=p.profiles||{};
 const shown=p._cmts.slice(-2);
@@ -62,12 +63,12 @@ ${p.text?`<p class="ptxt">${esc(p.text)}</p>`:""}${p.images&&p.images[0]?`<img c
 function commentRow(c){const au=c.profiles||{};return`<div class="cmt">${au.avatar_url?`<img class="cav pav" src="${esc(au.avatar_url)}" alt="">`:`<div class="cav pav" style="display:grid;place-items:center;color:#fff;font-weight:700;font-size:.7rem">${esc(ini(au.full_name||"?"))}</div>`}<div><b>${esc(au.full_name||"Cytadel user")}</b>${esc(c.text)}</div></div>`}
 function projectFeedCard(p){return`<article class="post"><div class="ph"><div class="pav" style="display:grid;place-items:center;color:#fff">${ic("clipboard")}</div><div><div class="pname">${esc(p.kind)}</div><div class="ptime">${timeago(p.created_at)}</div></div></div><p class="ptxt"><b>${esc(p.title)}</b><br>${esc(p.city)}, ${esc(p.state)}${p.description?" — "+esc((p.description||"").slice(0,160)):""}</p>${(p.images&&p.images[0])?`<img class="pimg" src="${esc(p.images[0])}" alt="" loading="lazy">`:""}<div class="pbar"><a class="btn sm line full" href="#/projects" style="margin:10px 16px;flex:1">View in Projects &amp; jobs</a></div></article>`}
 async function home(){
-const saved=localStorage.getItem("cytadel_feed_state")||"";
-const composer=me?`<form class="composer" data-form="newpost">${me.p.avatar_url?`<div class="row1"><img class="cav" src="${esc(me.p.avatar_url)}" alt=""><textarea name="text" placeholder="Share an update, a project or a discovery..." required></textarea></div>`:`<div class="row1"><div class="cav" style="display:grid;place-items:center;color:#fff;font-weight:700">${esc(ini(me.p.full_name))}</div><textarea name="text" placeholder="Share an update, a project or a discovery..." required></textarea></div>`}<label>Location (optional)</label><input name="location" placeholder="City, state"><div class="foot"><label>${ic("image")} Photo<input type="file" name="image" accept="image/*" hidden></label><button class="btn sm acc">Post</button></div></form>`:`<div class="box" style="margin-bottom:16px"><p class="small">Log in to post an update.</p><a class="btn sm" href="#/login">Log in</a></div>`;
-app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><h1 style="font-size:1.3rem">Home</h1><form class="filters" style="margin-bottom:14px" data-form="feedloc"><div class="fw"><label>Feed location</label><select name="st">${opts(STATES,saved,"Nationwide")}</select></div></form>${composer}<div id="feedbox"><div class="skel"></div><div class="skel"></div></div></div>`;
-const items=await fetchFeed(saved);
+const myState=me&&me.p.state||"";
+const composer=me?`<form class="composer" data-form="newpost"><div class="row1">${me.p.avatar_url?`<img class="cav" src="${esc(me.p.avatar_url)}" alt="">`:`<div class="cav" style="display:grid;place-items:center;color:#fff;font-weight:700">${esc(ini(me.p.full_name))}</div>`}<textarea name="text" placeholder="Share an update, a project or a discovery..." required></textarea></div><input name="location" placeholder="Add a location (optional)" class="cloc"><div class="foot"><label class="cphoto">${ic("image")} Photo<input type="file" name="image" accept="image/*" hidden></label><button class="btn sm acc">Post</button></div></form>`:`<div class="box" style="margin-bottom:16px"><p class="small">Log in to post an update.</p><a class="btn sm" href="#/login">Log in</a></div>`;
+app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><h1 style="font-size:1.3rem">Home</h1>${composer}<div id="feedbox"><div class="skel"></div><div class="skel"></div></div></div>`;
+const items=await fetchFeed(myState);
 const box=document.querySelector("#feedbox");
-box.innerHTML=items.length?items.map(p=>p._k==="social"?socialCard(p):projectFeedCard(p)).join(""):`<div class="empty">${ic("clipboard")}<h3>No posts available</h3><p>${saved?`No posts found for ${esc(saved)} yet. Try Nationwide, or `:""}No posts available for everyone for now since we haven't added followers or friends features.</p></div>`;
+box.innerHTML=items.length?items.map(p=>p._k==="social"?socialCard(p):projectFeedCard(p)).join(""):`<div class="empty">${ic("clipboard")}<h3>No posts available</h3><p>No posts available for everyone for now since we haven't added followers or friends features.</p></div>`;
 updateNotifBadge()}
 
 async function discover(){
@@ -333,7 +334,6 @@ cat:async(f,d)=>{const{error}=await sb.from("categories").insert({type:d.type,na
 ann:async(f,d)=>{const{error}=await sb.from("announcements").insert({title:d.title,body:d.body});if(error)throw error;route()},
 newpost:async(f,d,fd)=>{const img=fd.get("image");let images=[];if(img&&img.size)images=[await upload(img,"post")];
 const{error}=await sb.from("social_posts").insert({text:d.text,images,location:d.location||null});if(error)throw error;f.reset();toast("Posted");route()},
-feedloc:async(f,d)=>{localStorage.setItem("cytadel_feed_state",d.st||"");route()},
 comment:async(f,d)=>{const{error}=await sb.from("post_comments").insert({post_id:f.dataset.id,text:d.text});if(error)throw error;f.reset();
 const{data}=await sb.from("post_comments").select("*,profiles(full_name,avatar_url)").eq("post_id",f.dataset.id).order("created_at");
 const box=document.querySelector(`[data-cmts="${f.dataset.id}"]`);if(box){box.hidden=false;box.innerHTML=(data||[]).slice(-2).map(commentRow).join("")+((data||[]).length>2?`<button class="btn sm line" data-act="allcmts" data-id="${f.dataset.id}">View all ${data.length} comments</button>`:"")+f.outerHTML}}};
