@@ -9,6 +9,7 @@
 6. supabase/migration-stage4.sql   (live homepage feed)
 7. supabase/migration-stage5.sql   (social feed posts, likes, comments)
 8. supabase/migration-stage6.sql   (optional post location field)
+9. supabase/migration-stage7-jobs.sql   (Jobs marketplace: jobs, applications, private CV storage)
 
 ## Site
 - js/config.js: your Supabase URL and anon key (keep your existing file when updating).
