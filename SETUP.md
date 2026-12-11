@@ -9,6 +9,7 @@
 6. supabase/migration-stage4.sql   (live homepage feed)
 7. supabase/migration-stage5.sql   (social feed posts, likes, comments)
 8. supabase/migration-stage6.sql   (optional post location field)
+10. supabase/migration-stage8-messages.sql   (direct messages, blocks, private chat photos, visible post authors)
 9. supabase/migration-stage7-jobs.sql   (Jobs marketplace: jobs, applications, private CV storage)
 
 ## Site

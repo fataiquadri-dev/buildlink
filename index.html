@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B1B33">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><svg class="sc" viewBox="0 0 160 150" fill="none">
@@ -45,6 +45,7 @@ setTimeout(function(){el.classList.add("hide");setTimeout(function(){el.remove()
       <button class="ib navic" data-act="home" data-route="" aria-label="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
       <button class="ib navic" data-act="discover" data-route="discover" aria-label="Discover"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg></button>
       <button class="ib navic" data-act="notifs" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6.5H4c.5-1 2-2.5 2-6.5Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><b id="ndot" class="dot" hidden></b></button>
+      <button class="ib navic" data-act="messages" data-route="messages" aria-label="Messages"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><b id="mdot" class="dot" hidden></b></button>
       <span id="auth"></span>
       <button class="ib menu navic" data-act="menu" aria-label="Menu" aria-expanded="false" id="menubtn"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     </nav>
@@ -62,11 +63,13 @@ setTimeout(function(){el.classList.add("hide");setTimeout(function(){el.remove()
   <p class="small wrap">Designs shown may need adaptation and professional approval before construction.</p>
 </footer>
 <dialog id="dlg"></dialog>
+<dialog id="postsheet" class="sheet"></dialog>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=18"></script>
-<script src="js/data.js?v=18"></script>
-<script src="js/jobs.js?v=18"></script>
-<script src="js/app.js?v=18"></script>
+<script src="js/config.js?v=19"></script>
+<script src="js/data.js?v=19"></script>
+<script src="js/jobs.js?v=19"></script>
+<script src="js/chat.js?v=19"></script>
+<script src="js/app.js?v=19"></script>
 </body>
 </html>
