@@ -34,3 +34,10 @@
 One account type. Anyone can hire; from the dashboard anyone can add a professional profile.
 Verification: documents go to a private bucket and are opened only by admins (Admin panel > Verification requests).
 Automatic NIN checking needs a paid identity-verification provider and a server function. It is not included.
+
+## Cytadel AI and video posts (stage 9)
+1. Run supabase/migration-stage9-ai-video.sql once in the Supabase SQL Editor.
+2. Get a Gemini API key from Google AI Studio (aistudio.google.com).
+3. Vercel > your project > Settings > Environment Variables, add: GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY (same values as js/config.js). Optional: GEMINI_MODEL (a model name shown in AI Studio), AI_DAILY_LIMIT (default 40 questions per user per day).
+4. Redeploy (push any change, or Deployments > Redeploy). Environment variables only apply to new deployments.
+The key stays on the server in api/ai.js and is never sent to the browser.

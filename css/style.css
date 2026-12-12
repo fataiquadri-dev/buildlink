@@ -199,3 +199,22 @@ body.inchat .foot{display:none}
 .center{text-align:center}
 .mrow{display:flex;gap:12px;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;text-decoration:none;color:var(--ink)}.mrow .cav{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
 .mrow .mt{flex:1;min-width:0}.mrow .mt b{display:block}.mrow .mt span{color:var(--mut);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.mrow .un{background:var(--b6);color:#fff;border-radius:99px;min-width:20px;height:20px;font-size:.72rem;display:grid;place-items:center;padding:0 6px}
+
+.hashtag{color:var(--b6);font-weight:700;text-decoration:none}.hashtag:hover{text-decoration:underline}
+video.pimg{background:#000;max-height:480px}
+.vsel{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:.88rem}.vsel .ic{color:#B83280}.cx2{margin-left:auto;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--mut)}.cprevv{margin:0 16px 10px}
+.vrow .ic{color:#B83280!important}.aibtn{background:none;border:0;border-top:1px solid var(--line);width:100%;text-align:left;font:600 1rem var(--f)}.aibtn .ic{color:var(--a5)!important}
+.aiwrite{padding:10px 16px 16px;display:grid;gap:8px}.aiwrite .btns{margin:0}
+#aifab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:35;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#1B4DB8,#0B1B33);box-shadow:0 10px 28px -6px rgba(11,27,51,.5);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s}#aifab:hover{transform:scale(1.06)}#aifab i{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--a5);box-shadow:0 0 0 3px rgba(242,169,59,.25)}
+body.inchat #aifab,body.nav-open #aifab{display:none}
+dialog.aisheet{overflow:hidden}.aiwrap{display:flex;flex-direction:column;height:100%}
+.aihead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,var(--n8),var(--n7));color:#fff}.aihead .ib{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}.aitit{flex:1}.aitit b{display:block;font-size:1.05rem}.aitit small{color:#C3D0E6;font-size:.72rem}
+.aimsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.aimsg{max-width:92%;padding:10px 13px;border-radius:16px;font-size:.92rem;line-height:1.5;position:relative}.aimsg p{margin:0 0 6px}.aimsg ul,.aimsg ol{margin:4px 0 8px;padding-left:20px}.aimsg h4{margin:8px 0 4px}.aimsg code{background:var(--bg);padding:1px 5px;border-radius:5px}
+.aimsg.user{align-self:flex-end;background:var(--b6);color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}.aimsg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.aicopy{border:0;background:none;color:var(--mut);font-size:.72rem;font-weight:700;cursor:pointer;padding:2px 0}
+.aitbl{overflow-x:auto;margin:6px 0}.aitbl table{border-collapse:collapse;font-size:.82rem;min-width:100%}.aitbl th,.aitbl td{border:1px solid var(--line);padding:5px 8px;text-align:left}.aitbl th{background:var(--bg)}
+.aiintro{text-align:center;padding:30px 10px;color:var(--mut)}.aiintro h3{color:var(--n8)}
+.typing{display:flex;gap:4px;padding:14px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:tp 1s infinite ease-in-out}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes tp{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.aichips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line);background:#fff}.chipb{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 .78rem var(--f);color:var(--b6);cursor:pointer;white-space:nowrap}
+.aiform{padding:8px 12px 12px;background:#fff;border-top:1px solid var(--line)}.aictx{display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:500;margin:0 0 6px}.aictx input{width:auto}.aiin{display:flex;gap:8px;align-items:flex-end}.aiin textarea{min-height:42px;max-height:120px;border-radius:14px;resize:none}.aiin input[type=file]{display:none}
