@@ -11,7 +11,7 @@ else{fl();if(m=ln.match(/^#{1,4}\s+(.*)/))out+=`<h4>${inl(m[1])}</h4>`;else if(l
 fl();ft();return out}
 function screenText(){const v=location.hash.slice(2).split("/")[0]||"";if(AI_NO_SCREEN.includes(v))return"";const el=document.querySelector("#app");return("Page: "+document.title+" ("+(location.hash||"#/")+")\n"+(el?el.innerText||"":"")).replace(/\n{3,}/g,"\n\n").slice(0,6000)}
 async function aiCall(body){const{data:{session}}=await sb.auth.getSession();if(!session)throw new Error("Please log in to use Cytadel AI.");
-const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(body)});
+const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),58000);let r;try{r=await fetch("/api/ai",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(body)})}catch(e){throw new Error(e&&e.name==="AbortError"?"Cytadel AI took too long. Please try again.":"No connection. Please try again.")}finally{clearTimeout(tm)}
 let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||"Cytadel AI is unavailable right now.");return j.reply}
 const fileData=f=>new Promise((res,rej)=>{if(f.size>3e6)return rej(new Error("Attach a file under 3 MB."));if(!/^(image\/(jpeg|png|webp)|application\/pdf|text\/(plain|csv))$/.test(f.type))return rej(new Error("Attach an image, PDF, TXT or CSV file."));const r=new FileReader();r.onload=()=>res({mime:f.type,data:String(r.result).split(",")[1]});r.onerror=()=>rej(new Error("Could not read the file."));r.readAsDataURL(f)});
 function aiRender(){const box=document.querySelector("#aimsgs");if(!box)return;

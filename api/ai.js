@@ -27,21 +27,36 @@ async function discover(key){
  }catch(e){}
  return [];
 }
+async function tryModel(m,sys,contents,key,ms){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
+ try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.6,maxOutputTokens:2048}})});
+  const j=await r.json().catch(()=>({}));return{r,j}}
+ finally{clearTimeout(t)}}
 async function callGemini(sys,contents,key){
+ const t0=Date.now(),errs=[],tried=new Set();
+ const run=async list=>{
+  for(const m of list){
+   if(!m||tried.has(m))continue;
+   const left=48000-(Date.now()-t0);if(left<4000){errs.push("out of time");return null}
+   tried.add(m);let out;
+   try{out=await tryModel(m,sys,contents,key,Math.min(18000,left))}
+   catch(e){errs.push(m+": "+(e&&e.name==="AbortError"?"too slow":"network error"));continue}
+   const{r,j}=out;
+   if(r.ok){const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("").trim();
+    if(t)return t;
+    errs.push(m+": "+(j.promptFeedback&&j.promptFeedback.blockReason?"blocked by safety filter":"empty answer"));continue}
+   const msg=(j.error&&j.error.message)||("HTTP "+r.status);errs.push(m+": "+msg.slice(0,90));
+   if(![400,403,404,429,500,503].includes(r.status))return null;
+   if(r.status===403&&/api key|permission|denied/i.test(msg))return null;
+  }
+  return null};
+ // fast path first: no extra lookup, so normal questions answer quickly
+ let t=await run([process.env.GEMINI_MODEL,...FALLBACK]);
+ if(t)return t;
+ // slow path: ask Google which Flash models this key can use
  const found=await discover(key);
- const list=[...new Set([process.env.GEMINI_MODEL,...found.slice(0,4),...FALLBACK].filter(Boolean))].slice(0,7);
- const errs=[];
- for(const m of list){
-  let r,j;
-  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.6,maxOutputTokens:2048}})});j=await r.json().catch(()=>({}))}
-  catch(e){errs.push(m+": network error");continue}
-  if(r.ok){const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("").trim();
-   if(t)return t;
-   errs.push(m+": "+(j.promptFeedback&&j.promptFeedback.blockReason?"blocked by safety filter":"empty answer"));continue}
-  errs.push(m+": "+((j.error&&j.error.message)||("HTTP "+r.status)).slice(0,90));
-  if(![400,403,404,429,500,503].includes(r.status))break;
-  if(r.status===403&&/api key|permission|denied/i.test((j.error&&j.error.message)||""))break;
- }
+ t=await run(found.slice(0,4));
+ if(t)return t;
  console.error("Cytadel AI model failures:",errs.join(" | "));
  throw new Error(errs.join(" | "))}
 module.exports=async(req,res)=>{
