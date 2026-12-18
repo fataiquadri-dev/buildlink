@@ -22,7 +22,7 @@ const{data:st}=await sb.from("conversation_state").select("cleared_at").eq("conv
 let q=sb.from("messages").select("*").eq("conversation_id",CHAT.id).order("created_at").limit(300);if(st&&st.cleared_at)q=q.gt("created_at",st.cleared_at);
 const list=(await q).data||[],paths=list.filter(m=>m.image).map(m=>m.image),urls={};
 if(paths.length){const{data:s}=await sb.storage.from("chat").createSignedUrls(paths,3600);(s||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
-box.innerHTML=list.map(m=>{const mine=m.sender===me.id;return`<div class="bub ${mine?"me":"them"}">${m.image&&urls[m.image]?`<img src="${esc(urls[m.image])}" alt="">`:""}${m.body?`<span>${esc(m.body)}</span>`:""}<small>${mtime(m.created_at)}${mine?(m.read_at?" &middot; Seen":" &middot; Sent"):""}</small></div>`}).join("")||'<p class="small center">No messages yet. Say hello.</p>';
+box.innerHTML=list.map(m=>{const mine=m.sender===me.id;return`<div class="bub ${mine?"bme":"bthem"}">${m.image&&urls[m.image]?`<img src="${esc(urls[m.image])}" alt="">`:""}${m.body?`<span>${esc(m.body)}</span>`:""}<small>${mtime(m.created_at)}${mine?(m.read_at?" &middot; Seen":" &middot; Sent"):""}</small></div>`}).join("")||'<p class="small center">No messages yet. Say hello.</p>';
 if(list.some(m=>m.sender!==me.id&&!m.read_at)){await sb.from("messages").update({read_at:new Date().toISOString()}).eq("conversation_id",CHAT.id).neq("sender",me.id).is("read_at",null);updateMsgBadge()}
 if(scroll)box.scrollTop=box.scrollHeight}
 function chatInit(){
