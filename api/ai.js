@@ -27,9 +27,10 @@ async function discover(key){
  }catch(e){}
  return [];
 }
-async function tryModel(m,sys,contents,key,ms){
+const gc=(m,think)=>{const g={temperature:0.6,maxOutputTokens:2048};if(think&&/^gemini-3/.test(m)&&!/lite/.test(m))g.thinkingConfig={thinkingLevel:"low"};return g};
+async function tryModel(m,sys,contents,key,ms,think=true){
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
- try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.6,maxOutputTokens:2048}})});
+ try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:gc(m,think)})});
   const j=await r.json().catch(()=>({}));return{r,j}}
  finally{clearTimeout(t)}}
 async function callGemini(sys,contents,key){
@@ -39,7 +40,7 @@ async function callGemini(sys,contents,key){
    if(!m||tried.has(m))continue;
    const left=48000-(Date.now()-t0);if(left<4000){errs.push("out of time");return null}
    tried.add(m);let out;
-   try{out=await tryModel(m,sys,contents,key,Math.min(18000,left))}
+   try{out=await tryModel(m,sys,contents,key,Math.min(18000,left));if(!out.r.ok&&out.r.status===400&&/think/i.test((out.j.error&&out.j.error.message)||""))out=await tryModel(m,sys,contents,key,Math.min(18000,left),false)}
    catch(e){errs.push(m+": "+(e&&e.name==="AbortError"?"too slow":"network error"));continue}
    const{r,j}=out;
    if(r.ok){const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("").trim();
@@ -65,24 +66,27 @@ module.exports=async(req,res)=>{
  const SU=process.env.SUPABASE_URL,SK=process.env.SUPABASE_ANON_KEY,GK=process.env.GEMINI_API_KEY;
  if(!SU||!SK||!GK)return res.status(500).json({error:"Cytadel AI is not set up yet."});
  const token=(req.headers.authorization||"").replace(/^Bearer /,"");if(!token)return res.status(401).json({error:"Please log in to use Cytadel AI."});
- const ur=await fetch(SU+"/auth/v1/user",{headers:{apikey:SK,Authorization:"Bearer "+token}});if(!ur.ok)return res.status(401).json({error:"Please log in again."});
+ const T0=Date.now();
+ const authP=fetch(SU+"/auth/v1/user",{headers:{apikey:SK,Authorization:"Bearer "+token}}).catch(()=>null);
  const sb=(p,o={})=>fetch(SU+"/rest/v1/"+p,{...o,headers:{apikey:SK,Authorization:"Bearer "+token,"Content-Type":"application/json",...(o.headers||{})}});
  const b=req.body||{},mode=b.mode==="post"?"post":"chat",message=String(b.message||"").slice(0,4000),screen=String(b.screen||"").slice(0,6000);
  if(!message.trim()&&!b.file)return res.status(400).json({error:"Type a question first."});
  const d=new Date();d.setUTCHours(0,0,0,0);
- const used=await sb(`ai_messages?select=id&role=eq.user&created_at=gte.${d.toISOString()}&limit=${DAILY}`).then(r=>r.json()).catch(()=>[]);
+ const usedP=sb(`ai_messages?select=id&role=eq.user&created_at=gte.${d.toISOString()}&limit=${DAILY}`).then(r=>r.json()).catch(()=>[]);
+ const histP=mode==="chat"?sb("ai_messages?select=role,content&kind=eq.chat&order=created_at.desc&limit=10").then(r=>r.json()).catch(()=>[]):Promise.resolve([]);
+ const[ur,used,h]=await Promise.all([authP,usedP,histP]);
+ if(!ur||!ur.ok)return res.status(401).json({error:"Please log in again."});
  if(Array.isArray(used)&&used.length>=DAILY)return res.status(429).json({error:`You have reached today's limit of ${DAILY} questions. Try again tomorrow.`});
- let contents=[];
- if(mode==="chat"){const h=await sb("ai_messages?select=role,content&kind=eq.chat&order=created_at.desc&limit=10").then(r=>r.json()).catch(()=>[]);
-  contents=(Array.isArray(h)?h:[]).reverse().map(x=>({role:x.role==="assistant"?"model":"user",parts:[{text:String(x.content).slice(0,3000)}]}))}
- await sb("ai_messages",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({role:"user",kind:mode,content:message||"[file]"})});
+ const T1=Date.now();
+ let contents=(Array.isArray(h)?h:[]).reverse().map(x=>({role:x.role==="assistant"?"model":"user",parts:[{text:String(x.content).slice(0,3000)}]}));
+ const saveUser=sb("ai_messages",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({role:"user",kind:mode,content:message||"[file]"})}).catch(()=>null);
  let text=message;
  if(mode==="post"){const act={write:"Write a post about:",improve:"Improve this post, keeping the facts:",shorten:"Shorten this post, keeping the key facts:"}[b.action]||"Write a post about:";text=`${act}\n${message}${b.text?"\n\nCurrent draft:\n"+String(b.text).slice(0,3000):""}`}
  else if(screen)text=`[Page the user is viewing]\n${screen}\n\n[Question]\n${message||"Please analyse the attached file."}`;
  const parts=[{text}];
  const f=b.file;if(mode==="chat"&&f&&f.data&&/^(image\/(jpeg|png|webp)|application\/pdf|text\/(plain|csv))$/.test(f.mime)&&String(f.data).length<4200000)parts.push({inlineData:{mimeType:f.mime,data:f.data}});
  contents.push({role:"user",parts});
- try{const reply=await callGemini(mode==="post"?POST_SYSTEM:SYSTEM,contents,GK);
+ try{const reply=await callGemini(mode==="post"?POST_SYSTEM:SYSTEM,contents,GK);const T2=Date.now();await saveUser;console.log(`Cytadel AI timing: supabase ${T1-T0}ms, gemini ${T2-T1}ms`);
   await sb("ai_messages",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({role:"assistant",kind:mode,content:reply.slice(0,8000)})});
   return res.status(200).json({reply})}
  catch(e){return res.status(502).json({error:"Cytadel AI could not answer right now. "+String(e.message||"").slice(0,400)})}
