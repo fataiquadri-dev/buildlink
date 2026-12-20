@@ -45,3 +45,6 @@ The key stays on the server in api/ai.js and is never sent to the browser.
 
 ## Stage 10 (reposts and original-quality photos)
 Run supabase/migration-stage10-repost-quality.sql once in the Supabase SQL Editor. Reposts work without it (they copy the post), but the SQL makes them proper reposts and allows full-size photos.
+
+## Stage 11 (follow, saved posts, member profiles, messages repair)
+Run supabase/migration-stage11-profiles-follow-messages.sql once in the Supabase SQL Editor.

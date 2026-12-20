@@ -9,7 +9,7 @@ function setBadge(el,n,label){if(!el)return;if(n>0){el.hidden=false;el.textConte
 
 /* ---------- comments ---------- */
 const cmtRow=c=>{const au=c.profiles||{},can=me&&(c.author===me.id||me.p.is_admin);
-return`<div class="cmt2" data-c="${c.id}">${avatarOf(au,"cav")}<div class="cbody"><div class="cmeta"><b>${esc(au.full_name||"Cytadel user")}</b><span>${timeago(c.created_at)}</span></div><p>${richText(c.text)}</p></div>${can?`<button class="cdel" data-act="delcmt" data-id="${c.id}" data-post="${c.post_id}" aria-label="Delete comment">${ic("trash")}</button>`:""}</div>`};
+return`<div class="cmt2" data-c="${c.id}"><a href="#/user/${c.author}" data-act="cmtclose" aria-label="View profile">${avatarOf(au,"cav")}</a><div class="cbody"><div class="cmeta"><a class="uname" href="#/user/${c.author}" data-act="cmtclose"><b>${esc(au.full_name||"Cytadel user")}</b></a><span>${timeago(c.created_at)}</span></div><p>${richText(c.text)}</p></div>${can?`<button class="cdel" data-act="delcmt" data-id="${c.id}" data-post="${c.post_id}" aria-label="Delete comment">${ic("trash")}</button>`:""}</div>`};
 function setCmtCount(id,n){document.querySelectorAll(`[data-cmtcount="${id}"]`).forEach(e=>e.textContent=n||"")}
 async function renderCmts(id,toEnd){const l=document.querySelector("#cmtlist");if(!l)return;
 const{data,error}=await sb.from("post_comments").select("*,profiles!post_comments_author_fkey(full_name,avatar_url)").eq("post_id",id).order("created_at");
@@ -34,12 +34,14 @@ lb.innerHTML=`<button class="lbx" data-act="lbclose" aria-label="Close image vie
 
 /* ---------- notifications ---------- */
 async function getNotifs(){if(!me)return[];const uid=me.id,out=[],val=async p=>{try{const r=await p;return(r&&r.data)||[]}catch{return[]}};
-const[en,rv,vr,ap,mine]=await Promise.all([
+const[en,rv,vr,ap,mine,fw]=await Promise.all([
 val(sb.from("enquiries").select("*").eq("to_profile",uid).order("created_at",{ascending:false}).limit(15)),
 me.p.is_professional?val(sb.from("reviews").select("*").eq("profile_id",uid).order("created_at",{ascending:false}).limit(8)):[],
 me.p.is_professional?val(sb.from("verification_requests").select("*").eq("profile_id",uid).in("status",["approved","rejected","more_info"]).order("reviewed_at",{ascending:false}).limit(3)):[],
 val(sb.from("job_applications").select("*,jobs(title,employer)").order("created_at",{ascending:false}).limit(15)),
-val(sb.from("social_posts").select("id,text").eq("author",uid).order("created_at",{ascending:false}).limit(60))]);
+val(sb.from("social_posts").select("id,text").eq("author",uid).order("created_at",{ascending:false}).limit(60)),
+val(sb.from("follows").select("follower,created_at,profiles!follows_follower_fkey(full_name)").eq("followee",uid).order("created_at",{ascending:false}).limit(20))]);
+fw.forEach(f=>out.push({t:f.created_at,k:"user",h:`${esc((f.profiles&&f.profiles.full_name)||"Someone")} started following you`,href:"#/user/"+f.follower}));
 en.forEach(e=>out.push({t:e.created_at,k:"clipboard",h:`New ${esc(e.kind||"enquiry").toLowerCase()} from ${esc(e.name||"someone")}`,s:e.project_location,href:"#/dashboard"}));
 rv.forEach(r=>out.push({t:r.created_at,k:"star",h:`New review: ${"★".repeat(r.rating||0)}`,s:r.comment,href:"#/dashboard"}));
 vr.forEach(r=>out.push({t:r.reviewed_at||r.created_at,k:"shield",h:r.status==="approved"?"Your verification was approved":r.status==="rejected"?"Your verification was not approved":"More information needed for your verification",s:r.note,href:"#/dashboard"}));
@@ -107,4 +109,57 @@ const t=e.target;if(t.tagName==="DIALOG"&&(t.id==="cmtsheet"||t.id==="sharesheet
 document.addEventListener("keydown",e=>{const l=document.querySelector("#lightbox");if(!l||!l.open)return;if(e.key==="ArrowRight"&&SOC.lb.list.length>1)ACT.lbnext();else if(e.key==="ArrowLeft"&&SOC.lb.list.length>1)ACT.lbprev()});
 /* unread counts stay fresh */
 const tick=()=>{if(document.hidden||!me)return;refreshNotifBadge();if(typeof updateMsgBadge==="function")updateMsgBadge()};
-setInterval(tick,60000);document.addEventListener("visibilitychange",tick);addEventListener("focus",tick);addEventListener("online",tick)}
+setInterval(tick,60000);document.addEventListener("visibilitychange",tick);addEventListener("focus",tick);addEventListener("online",tick);socialInit2()}
+
+/* ---------- member profiles, follow, people search, saved posts ---------- */
+const FOL={ok:true};
+const noTable=e=>e&&/does not exist|schema cache|relation|42P01|PGRST205/i.test((e.message||"")+(e.code||""));
+async function enrichPosts(rows){const ids=rows.map(x=>x.id);if(!ids.length)return[];const rids=[...new Set(rows.map(x=>x.repost_of).filter(Boolean))];
+const[lk,cm,og]=await Promise.all([sb.from("post_likes").select("post_id,user_id").in("post_id",ids),sb.from("post_comments").select("id,post_id").in("post_id",ids),rids.length?sb.from("social_posts").select("*,"+PROF).in("id",rids):Promise.resolve({data:[]})]);
+const O={};(og.data||[]).forEach(x=>O[x.id]=x);
+return rows.map(p=>({...p,_likes:(lk.data||[]).filter(l=>l.post_id===p.id),_cmts:(cm.data||[]).filter(c=>c.post_id===p.id),_orig:O[p.repost_of]}))}
+async function countOf(q){try{const r=await q;if(r.error){if(noTable(r.error))FOL.ok=false;return null}return r.count||0}catch{return null}}
+async function memberPage(id){const{data:p}=await sb.from("profiles").select("*").eq("id",id).maybeSingle();
+if(!p)return msg(`<h1>Profile not found</h1><p>This person may have removed their account. <a href="#/">Back home</a></p>`);
+document.title=(p.full_name||"Member")+" | Cytadel";
+const own=me&&me.id===id;
+const[np,nf,ng,iF,iB,rows]=await Promise.all([
+countOf(sb.from("social_posts").select("id",{count:"exact",head:true}).eq("author",id)),
+countOf(sb.from("follows").select("follower",{count:"exact",head:true}).eq("followee",id)),
+countOf(sb.from("follows").select("followee",{count:"exact",head:true}).eq("follower",id)),
+me&&!own?sb.from("follows").select("followee").eq("follower",me.id).eq("followee",id).maybeSingle().then(r=>!!r.data,()=>false):false,
+me&&!own?sb.from("blocks").select("blocked").eq("blocker",me.id).eq("blocked",id).maybeSingle().then(r=>!!r.data,()=>false):false,
+sb.from("social_posts").select("*,"+PROF).eq("author",id).order("created_at",{ascending:false}).limit(25).then(r=>r.data||[],()=>[])]);
+const posts=await enrichPosts(rows);
+const pro=p.is_professional,where=[p.city,p.state].filter(Boolean).join(", "),role=pro?[p.category,where].filter(Boolean).join(" · "):(where||"Cytadel member");
+const stats=`<div class="mstats"><div><b>${np??posts.length}</b><span>Posts</span></div>${FOL.ok?`<div><b id="fcount">${nf??0}</b><span>Followers</span></div><div><b>${ng??0}</b><span>Following</span></div>`:""}</div>`;
+const acts=own?`<a class="btn sm" href="#/dashboard">Edit profile</a>`:`${FOL.ok?`<button class="btn sm${iF?" line":""}" id="folbtn" data-act="follow" data-id="${id}" data-on="${iF?1:0}">${iF?"Following":"Follow"}</button>`:""}${me?`<button class="btn sm line" data-act="startchat" data-id="${id}">Message</button>`:`<a class="btn sm" href="#/login">Log in to follow or message</a>`}${pro?`<a class="btn sm line" href="#/profile/${id}">Professional profile</a>`:""}${me?`<button class="btn sm line more2" data-act="membermenu" data-id="${id}" data-blocked="${iB?1:0}" aria-label="More options">${ic("more")}</button>`:""}`;
+app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><section class="mhero">${avatarOf(p,"mav")}<div class="mname"><h1>${esc(p.full_name||"Cytadel user")}${p.is_admin?vmark({is_admin:true}):""}</h1><p class="mrole">${esc(role)}</p><div class="mbadges">${badges(p,true)}</div></div>${p.bio?`<p class="mbio">${richText(p.bio)}</p>`:""}${stats}<div class="btns mact">${acts}</div><p class="small mjoin">Joined ${esc(new Date(p.created_at).toLocaleDateString([],{month:"long",year:"numeric"}))}</p></section><h2 class="msec">Posts</h2>${posts.length?posts.map(socialCard).join(""):`<div class="empty cempty">${ic("clipboard")}<h3>No posts yet</h3><p>${own?"Share an update from the Home page.":"They haven't posted anything yet."}</p></div>`}</div>`}
+async function peoplePage(a,q){const term=((q&&q.get("q"))||"").trim();let list=[];
+if(term.length>=2){const r=await sb.from("profiles").select("id,full_name,avatar_url,category,city,state,is_professional,is_admin,verified,badges").ilike("full_name","%"+term.replace(/[%_,()]/g,"")+"%").limit(30);list=r.data||[]}
+app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><h1 style="font-size:1.3rem">People</h1><form class="peoplesrch" data-form="peoplesearch"><input name="q" value="${esc(term)}" placeholder="Search people by name" autocomplete="off"><button class="btn sm">Search</button></form>${term.length<2?`<div class="empty cempty">${ic("user")}<h3>Find people</h3><p>Type at least two letters of a name.</p></div>`:list.length?list.map(x=>`<a class="mrow" href="#/user/${x.id}">${avatarOf(x)}<div class="mt"><b>${esc(x.full_name||"Cytadel user")}${x.is_admin?vmark({is_admin:true}):""}</b><span>${esc(x.is_professional?[x.category,x.city].filter(Boolean).join(" · ")||"Professional":"Member")}</span></div></a>`).join(""):`<div class="empty cempty">${ic("search")}<h3>No one found</h3><p>Try a different spelling.</p></div>`}</div>`}
+async function savedPage(){if(!me)return location.hash="#/login";
+const r=await sb.from("post_saves").select("post_id,created_at").eq("user_id",me.id).order("created_at",{ascending:false}).limit(40);
+if(r.error&&noTable(r.error))return msg(`<h1>Saved posts</h1><p>This feature needs the latest database update (stage 11). See SETUP.md.</p>`);
+const ids=(r.data||[]).map(x=>x.post_id);let posts=[];
+if(ids.length){const pr=await sb.from("social_posts").select("*,"+PROF).in("id",ids);const order=Object.fromEntries(ids.map((x,i)=>[x,i]));posts=await enrichPosts((pr.data||[]).sort((a,b)=>order[a.id]-order[b.id]))}
+app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><h1 style="font-size:1.3rem">Saved posts</h1>${posts.length?posts.map(socialCard).join(""):`<div class="empty cempty">${ic("clipboard")}<h3>Nothing saved yet</h3><p>Open a post's menu and tap Save post.</p></div>`}</div>`}
+function socialInit2(){
+Object.assign(views,{user:memberPage,people:peoplePage,saved:savedPage});
+Object.assign(TITLES,{user:"Profile",people:"People",saved:"Saved posts"});
+Object.assign(ACT,{
+feedtab:b=>{window.FEEDTAB=b.dataset.t;try{sessionStorage.setItem("cy_feedtab",b.dataset.t)}catch{}route()},
+follow:async b=>{if(!me)return go("#/login");if(b.dataset.busy)return;b.dataset.busy="1";try{const id=b.dataset.id,on=b.dataset.on==="1";
+const{error}=on?await sb.from("follows").delete().eq("follower",me.id).eq("followee",id):await sb.from("follows").insert({follower:me.id,followee:id});
+if(error)throw new Error(noTable(error)?"Following needs the latest database update (stage 11).":error.message);
+b.dataset.on=on?"0":"1";b.textContent=on?"Follow":"Following";b.classList.toggle("line",!on);const c=document.querySelector("#fcount");if(c)c.textContent=Math.max(0,(+c.textContent||0)+(on?-1:1))}finally{delete b.dataset.busy}},
+savepost:async b=>{const id=b.dataset.id;const ex=await sb.from("post_saves").select("post_id").eq("user_id",me.id).eq("post_id",id).maybeSingle();
+if(ex.error&&noTable(ex.error))throw new Error("Saving posts needs the latest database update (stage 11).");
+if(ex.data){const{error}=await sb.from("post_saves").delete().eq("user_id",me.id).eq("post_id",id);if(error)throw error;toast("Removed from saved")}
+else{const{error}=await sb.from("post_saves").insert({post_id:id});if(error)throw error;toast("Saved")}
+if(dlg.open)dlg.close()},
+membermenu:b=>{const id=b.dataset.id,bl=b.dataset.blocked==="1";dlg.innerHTML=`<h2>Options</h2><div class="btns" style="flex-direction:column;align-items:stretch"><button class="btn sm line" data-act="${bl?"unblockmember":"blockmember"}" data-id="${id}">${bl?"Unblock this person":"Block this person"}</button><button class="btn sm line" data-act="reportmember" data-id="${id}">Report this person</button><button class="btn sm line" data-act="close">Cancel</button></div><p class="small">Blocking stops them from messaging you.</p>`;dlg.showModal()},
+blockmember:async b=>{const{error}=await sb.from("blocks").insert({blocked:b.dataset.id});if(error)throw error;dlg.close();toast("Blocked");route()},
+unblockmember:async b=>{const{error}=await sb.from("blocks").delete().eq("blocked",b.dataset.id);if(error)throw error;dlg.close();toast("Unblocked");route()},
+reportmember:async b=>{const r=prompt("Why are you reporting this person?");if(!r)return;const{error}=await sb.from("reports").insert({target_type:"profile",target_id:b.dataset.id,reason:r});if(error)throw error;dlg.close();toast("Thank you. An administrator will review it.")}});
+Object.assign(FORM,{peoplesearch:async(f,d)=>{go("#/people?q="+encodeURIComponent((d.q||"").trim()))}})}
