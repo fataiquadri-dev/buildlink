@@ -7,7 +7,9 @@ const avg=r=>r&&r.length?(r.reduce((a,x)=>a+x.rating,0)/r.length).toFixed(1):nul
 const day=d=>new Date(d).toLocaleDateString();
 let me=null,WORKS=[];
 const go=h=>{if(location.hash===h)route();else location.hash=h};
-function toast(t){const e=document.querySelector("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),3000)}
+function toast(t){const e=document.querySelector("#toast");e.textContent=t;e.classList.add("on");
+try{if(e.showPopover){if(!e.hasAttribute("popover"))e.setAttribute("popover","manual");if(e.matches(":popover-open"))e.hidePopover();e.showPopover()}}catch{}
+clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove("on");try{if(e.matches(":popover-open"))e.hidePopover()}catch{}},3000)}
 const msg=h=>app.innerHTML=`<div class="wrap"><section>${h}</section></div>`;
 async function loadMe(){const{data:{session}}=await sb.auth.getSession();me=null;if(!session)return;const uid=session.user.id;
 const[a,b,c,d]=await Promise.all([sb.from("profiles").select("*").eq("id",uid).maybeSingle(),sb.from("contacts").select("*").eq("id",uid).maybeSingle(),sb.from("enquiries").select("id",{count:"exact",head:true}).eq("to_profile",uid).eq("status","new"),sb.from("job_applications").select("id,jobs!inner(employer)",{count:"exact",head:true}).eq("status","Submitted").eq("jobs.employer",uid)]);
@@ -28,8 +30,14 @@ b=`${u.p.is_admin?'<a class="btn sm line" href="#/admin">Admin profile</a>':""}$
 }else b=`<a class="tl" href="#/login">Log in</a><a class="btn sm acc" href="#/register">Join free</a>`;
 document.querySelector("#auth").innerHTML=b;document.querySelector("#auth2").innerHTML=b;document.body.classList.remove("nav-open");
 }
-function prep(file,max,sq){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);let sx=0,sy=0,sw=img.width,sh=img.height;if(sq){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}const k=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,w,h);c.toBlob(b=>b?res(new File([b],"p.jpg",{type:"image/jpeg"})):rej(new Error("Could not process the image")),"image/jpeg",.82)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Could not read that image"))};img.src=u})}
-async function upload(file,folder){if(file.size>15728640)throw new Error(file.name+" is too large (max 15 MB)");file=await prep(file,folder==="avatar"?480:1400,folder==="avatar");const path=`${me.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${(file.name.split(".").pop()||"jpg").toLowerCase()}`;const{error}=await sb.storage.from("media").upload(path,file,{contentType:file.type});if(error)throw error;return sb.storage.from("media").getPublicUrl(path).data.publicUrl}
+function prep(file,max,sq,q=.82){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);let sx=0,sy=0,sw=img.width,sh=img.height;if(sq){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}const k=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,w,h);c.toBlob(b=>b?res(new File([b],"p.jpg",{type:"image/jpeg"})):rej(new Error("Could not process the image")),"image/jpeg",q)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Could not read that image"))};img.src=u})}
+async function upload(file,folder){if(file.size>26214400)throw new Error(file.name+" is too large (max 25 MB)");
+const put=async(f,ext)=>{const path=`${me.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;const{error}=await sb.storage.from("media").upload(path,f,{contentType:f.type});if(error)throw error;return sb.storage.from("media").getPublicUrl(path).data.publicUrl};
+if(folder==="avatar")return put(await prep(file,480,true),"jpg");
+const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
+if(ext){try{return await put(file,ext)}catch{}}
+let mx=2560,q=.92,f=await prep(file,mx,false,q);while(f.size>4900000&&(q>.62||mx>1280)){if(q>.7)q-=.07;else mx=Math.round(mx*.8);f=await prep(file,mx,false,q)}
+return put(f,"jpg")}
 const thumb=(url,name,id,co)=>url?`<img class="thumb" src="${esc(url)}" alt="" loading="lazy">`:`<div class="thumb ph">${ic(co?"building":"user")}</div>`;
 function card(p){const rv=p.reviews||[],a=avg(rv),pf=(p.portfolio||[]).flatMap(w=>w.images||[]).slice(0,3);
 return`<article class="card pc"><div class="top2">${p.avatar_url?`<img class="pa" src="${esc(p.avatar_url)}" alt="" loading="lazy">`:`<div class="pa ph">${ic(p.is_company?"building":"user")}</div>`}<div class="pi"><div class="tags">${isPromo(p)?'<span class="tag sp">Sponsored</span>':""}</div><h3>${esc(p.full_name)}${vmark(p)}</h3><p class="m">${esc(p.category)}</p><p class="m">${esc(p.city)}, ${esc(p.state)}</p></div></div><div class="cb">${p.years_experience!=null?`<p class="m">${p.years_experience} year${p.years_experience==1?"":"s"} of experience</p>`:""}${p.bio?`<p class="bio">${esc(p.bio)}</p>`:""}<p class="m">${a?`★ ${a} (${rv.length} review${rv.length==1?"":"s"})`:"New on Cytadel"}</p>${pf.length?`<div class="strip">${pf.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>`:""}<div class="btns"><a class="btn sm" href="#/profile/${p.id}">View profile</a><a class="btn sm line" href="#/profile/${p.id}?contact=1">Contact</a></div></div></article>`}
@@ -56,19 +64,20 @@ const[sp,pj,jb]=await Promise.all([
 sb.from("posts").select("*").order("created_at",{ascending:false}).limit(10),
 sb.from("jobs").select("*").eq("status","open").order("created_at",{ascending:false}).limit(6)]);
 const ids=(sp.data||[]).map(x=>x.id);
-let likes=[],cmts=[];
+let likes=[],cmts=[],origs={};
+const rids=[...new Set((sp.data||[]).map(x=>x.repost_of).filter(Boolean))];
+if(rids.length){const o=await sb.from("social_posts").select("*,profiles!social_posts_author_fkey(full_name,avatar_url,is_admin)").in("id",rids);(o.data||[]).forEach(x=>origs[x.id]=x)}
 if(ids.length){const[lk,cm]=await Promise.all([sb.from("post_likes").select("post_id,user_id").in("post_id",ids),sb.from("post_comments").select("*,profiles!post_comments_author_fkey(full_name,avatar_url)").in("post_id",ids).order("created_at")]);likes=lk.data||[];cmts=cm.data||[]}
 const near=x=>st&&((x.location&&x.location.toLowerCase().includes(st.toLowerCase()))||x.state===st);
-const items=[...(sp.data||[]).map(p=>({_k:"social",...p,_likes:likes.filter(l=>l.post_id===p.id),_cmts:cmts.filter(c=>c.post_id===p.id)})),...(tag?[]:(pj.data||[]).map(p=>({_k:"project",...p}))),...(tag?[]:(jb.data||[]).filter(j=>!expired(j)).map(j=>({_k:"job",...j})))];
+const items=[...(sp.data||[]).map(p=>({_k:"social",...p,_likes:likes.filter(l=>l.post_id===p.id),_cmts:cmts.filter(c=>c.post_id===p.id),_orig:origs[p.repost_of]})),...(tag?[]:(pj.data||[]).map(p=>({_k:"project",...p}))),...(tag?[]:(jb.data||[]).filter(j=>!expired(j)).map(j=>({_k:"job",...j})))];
 items.sort((a,b)=>(near(b)-near(a))||(new Date(b.created_at)-new Date(a.created_at)));
 return items.slice(0,20)}
-function socialCard(p){const liked=me&&p._likes.some(l=>l.user_id===me.id),cn=p._cmts.length,au=p.profiles||{};
-const shown=p._cmts.slice(-2);
-return`<article class="post" data-post="${p.id}"><div class="ph">${au.avatar_url?`<img class="pav" src="${esc(au.avatar_url)}" alt="">`:`<div class="pav" style="display:grid;place-items:center;color:#fff;font-weight:700">${esc(ini(au.full_name||"?"))}</div>`}<div><div class="pname">${esc(au.full_name||"Cytadel user")}${au.is_admin?vmark({is_admin:true}):""}</div><div class="ptime">${timeago(p.created_at)}</div></div>${me?`<button class="more" data-act="postmenu" data-id="${p.id}" data-own="${me.id===p.author?1:0}" data-author="${p.author}" aria-label="More options">${ic("more")}</button>`:""}</div>
-${p.text?`<p class="ptxt">${richText(p.text)}</p>`:""}${p.images&&p.images[0]?`<img class="pimg" src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${p.video?`<video class="pimg" controls playsinline preload="metadata" src="${esc(p.video)}"></video>`:""}
-<div class="pbar"><button data-act="like" data-id="${p.id}" class="${liked?"on":""}">${ic("heart")} ${p._likes.length||""} Like</button><button data-act="togglecmt" data-id="${p.id}">${ic("comment")} ${cn||""} Comment</button><button data-act="sharepost" data-id="${p.id}">${ic("share")} Share</button></div>
-<div class="comments" ${cn?"":"hidden"} data-cmts="${p.id}">${shown.map(commentRow).join("")}${cn>2?`<button class="btn sm line" data-act="allcmts" data-id="${p.id}">View all ${cn} comments</button>`:""}${me?`<form class="cform" data-form="comment" data-id="${p.id}"><input name="text" placeholder="Write a comment..." required><button class="btn sm">Send</button></form>`:""}</div></article>`}
-function commentRow(c){const au=c.profiles||{};return`<div class="cmt">${au.avatar_url?`<img class="cav pav" src="${esc(au.avatar_url)}" alt="">`:`<div class="cav pav" style="display:grid;place-items:center;color:#fff;font-weight:700;font-size:.7rem">${esc(ini(au.full_name||"?"))}</div>`}<div><b>${esc(au.full_name||"Cytadel user")}</b>${richText(c.text)}</div></div>`}
+const pmedia=p=>`${p.images&&p.images[0]?`<img class="pimg" data-lb src="${esc(p.images[0])}" alt="Post image" loading="lazy" decoding="async">`:""}${p.video?`<video class="pimg" controls playsinline preload="metadata" src="${esc(p.video)}"></video>`:""}`;
+function socialCard(p){const liked=me&&p._likes.some(l=>l.user_id===me.id),cn=p._cmts.length,au=p.profiles||{},o=p.repost_of?p._orig:null,oa=(o&&o.profiles)||{};
+const quote=o?`<div class="quote" data-act="openpost" data-id="${o.id}" role="link" tabindex="0"><div class="qh">${avatarOf(oa,"qav")}<b>${esc(oa.full_name||"Cytadel user")}${oa.is_admin?vmark({is_admin:true}):""}</b><span>${timeago(o.created_at)}</span></div>${o.text?`<p>${esc(o.text)}</p>`:""}${pmedia(o)}</div>`:(p.repost_of?`<div class="quote gone">This post is no longer available.</div>`:"");
+return`<article class="post" data-post="${p.id}"><div class="ph">${avatarOf(au,"pav")}<div class="pmeta"><div class="pname">${esc(au.full_name||"Cytadel user")}${au.is_admin?vmark({is_admin:true}):""}${p.repost_of?` <span class="rptag">${ic("repeat")} reposted</span>`:""}</div><div class="ptime">${timeago(p.created_at)}</div></div>${me?`<button class="more" data-act="postmenu" data-id="${p.id}" data-own="${me.id===p.author?1:0}" data-author="${p.author}" aria-label="More options">${ic("more")}</button>`:""}</div>
+${p.text?`<p class="ptxt">${richText(p.text)}</p>`:""}${quote}${p.repost_of?"":pmedia(p)}
+<div class="pbar"><button data-act="like" data-id="${p.id}" class="${liked?"on":""}" aria-pressed="${liked?"true":"false"}">${ic("heart")}<span class="pc">${p._likes.length||""}</span><span class="pl">Like</span></button><button data-act="cmtopen" data-id="${p.id}">${ic("comment")}<span class="pc" data-cmtcount="${p.id}">${cn||""}</span><span class="pl">Comment</span></button><button data-act="sharepost" data-id="${p.id}">${ic("share")}<span class="pl">Share</span></button></div></article>`}
 function projectFeedCard(p){return`<article class="post"><div class="ph"><div class="pav" style="display:grid;place-items:center;color:#fff">${ic("clipboard")}</div><div><div class="pname">${esc(p.kind)}</div><div class="ptime">${timeago(p.created_at)}</div></div></div><p class="ptxt"><b>${esc(p.title)}</b><br>${esc(p.city)}, ${esc(p.state)}${p.description?" — "+esc((p.description||"").slice(0,160)):""}</p>${(p.images&&p.images[0])?`<img class="pimg" src="${esc(p.images[0])}" alt="" loading="lazy">`:""}<div class="pbar"><a class="btn sm line full" href="#/projects" style="margin:10px 16px;flex:1">View in Projects &amp; jobs</a></div></article>`}
 async function home(){
 const loc=getLoc(),myState=(loc&&loc.state)||(me&&me.p.state)||"";
@@ -102,6 +111,7 @@ const{data:p}=await sb.from("social_posts").select("*,profiles!social_posts_auth
 if(!p)return msg("<h1>Post not found</h1><p>It may have been removed. <a href='#/'>Back home</a></p>");
 const[lk,cm]=await Promise.all([sb.from("post_likes").select("post_id,user_id").eq("post_id",id),sb.from("post_comments").select("*,profiles!post_comments_author_fkey(full_name,avatar_url)").eq("post_id",id).order("created_at")]);
 p._likes=lk.data||[];p._cmts=cm.data||[];
+if(p.repost_of){const o=await sb.from("social_posts").select("*,profiles!social_posts_author_fkey(full_name,avatar_url,is_admin)").eq("id",p.repost_of).maybeSingle();p._orig=o.data}
 app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px">${socialCard(p)}</div>`}
 async function list(type,q){
 if(!TYPE[type])return home();const f=Object.fromEntries(q);
@@ -130,26 +140,11 @@ msg(`<h1>${TYPE[type]}</h1><p class="lead2">${DESC[type]}</p>
 <p class="count">Showing ${n} ${NOUN[type]?NOUN[type][n===1?0:1]:"results"}${loc}.</p>
 ${n?`<div class="grid">${rows.map(card).join("")}</div>`:`<div class="empty">${ic("search")}<h3>No matches found</h3><p>We couldn't find a match for your search. Try changing your filters or searching another location.</p><div class="btns">${f.state?`<a class="btn sm line" href="${href("state")}">Search all states</a>`:""}${f.cat?`<a class="btn sm line" href="${href("cat")}">All categories</a>`:""}<a class="btn sm" href="#/projects">Post a request</a></div></div>`}`)}
 
-async function profile(id,q){
-const[a,b,c]=await Promise.all([sb.from("profiles").select("*").eq("id",id).maybeSingle(),sb.from("portfolio").select("*").eq("profile_id",id).order("created_at",{ascending:false}),sb.from("reviews").select("*").eq("profile_id",id).order("created_at",{ascending:false})]);
-const p=a.data;if(!p||!p.is_professional)return msg("<h1>Profile not found</h1><p><a href='#/'>Back home</a></p>");
-WORKS=b.data||[];const rv=c.data||[],av=avg(rv),own=me&&me.id===id,ph=(p.whatsapp||p.phone||"").replace(/\D/g,""),show=p.show_contact!==false&&ph;
-const chips=t=>(t||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join("");
-const ir=(l,v)=>v?`<div class="ir"><span>${l}</span><div>${v}</div></div>`:"";
-const info=[ir("Experience",p.years_experience!=null?p.years_experience+" year"+(p.years_experience==1?"":"s"):""),ir("Qualifications",esc(p.qualifications)),ir("Registration",esc(p.registration)),ir("Specialisations",chips(p.specialisations)),ir("Services",chips(p.services)),ir("Areas of operation",chips(p.areas))].join("");
-app.innerHTML=`<div class="wrap"><section><div class="phead">${p.avatar_url?`<img class="av" src="${esc(p.avatar_url)}" alt="">`:`<div class="av ph">${ic(p.is_company?"building":"user")}</div>`}<div class="pinfo"><div class="tags">${p.verified?`<span class="tag ok">${ic("shield")} Verified</span>`:""}${p.promo?'<span class="tag sp">Sponsored</span>':""}</div><h1>${esc(p.full_name)}${vmark(p)}</h1><p class="m">${esc(p.category)}, ${esc(p.city)}, ${esc(p.state)}</p><p class="m">${av?`★ ${av} from ${rv.length} review${rv.length==1?"":"s"}`:"New on Cytadel"}</p><div class="btns">${own?`<a class="btn sm" href="#/dashboard">Edit my profile</a>`:`<button class="btn sm" data-act="startchat" data-id="${id}">Message</button><a class="btn sm line" href="#/profile/${id}?contact=1">Send enquiry</a>`}${show?`<a class="btn sm acc" href="https://wa.me/${ph}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm line" href="tel:+${ph}">Call</a>`:""}</div></div></div>
-<div class="pgrid"><div><h2>About</h2><p>${esc(p.bio||"This professional has not added a description yet.")}</p>${info?`<h2>Professional details</h2><div class="info">${info}</div>`:""}
-<h2>Portfolio (${WORKS.length})</h2>${grid(WORKS.map(workCard).join(""),"No projects uploaded yet.")}
-<h2>Reviews</h2>${rv.map(x=>`<div class="row"><div><b>${"★".repeat(x.rating)}</b> <span class="small">${day(x.created_at)}</span><p class="m">${esc(x.comment)}</p></div></div>`).join("")||'<p class="small">No reviews through Cytadel yet. This professional may be new to the platform.</p>'}
-${me&&!own?`<form class="box" data-form="review" data-id="${id}"><h3>Worked with ${esc(p.full_name)}?</h3><label>Stars</label><select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><label>Your review</label><textarea name="comment" required></textarea><button class="btn sm">Post review</button></form>`:""}</div>
-<aside id="enq">${own?"":me?`<form class="box" data-form="enquiry" data-id="${id}"><h2>Send an enquiry</h2><label>Request type</label><select name="kind"><option>Enquiry</option><option>Quotation request</option><option>Consultation request</option><option>Job offer</option></select><label>Your name</label><input name="name" value="${esc(me.p.full_name)}" required><label>Email or phone</label><input name="contact" value="${esc(me.email)}" required><label>Project location</label><input name="project_location" placeholder="City, state" required><label>Service needed</label><input name="service_needed" placeholder="Example: BOQ for a duplex"><label>Expected start date</label><input name="start_date" type="date"><label>Budget (optional)</label><input name="budget"><label>Project description</label><textarea name="message" required></textarea><p></p><button class="btn full">Send enquiry</button></form>`:`<div class="box"><h2>Contact ${esc(p.full_name)}</h2><p class="small">Log in or join free to send an enquiry.</p><a class="btn full" href="#/login">Log in</a></div>`}</aside></div></section></div>`;
-if(q&&q.get("contact"))setTimeout(()=>document.querySelector("#enq")?.scrollIntoView({behavior:"smooth"}),80)}
-
 async function openWork(i){const w=WORKS[i];if(!w)return;const own=me&&me.id===w.profile_id;let fav=false;
 if(me&&!own){const{data}=await sb.from("favourites").select("work_id").eq("work_id",w.id).maybeSingle();fav=!!data}
 const meta=[["Price or rate",w.price],["Delivery or transport",w.delivery],["Conditions",w.terms],["Building type",w.building_type],["Style",w.style],["Bedrooms",w.bedrooms],["Size",w.size]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=="").map(([k,v])=>`<div class="ir"><span>${k}</span><div>${esc(v)}</div></div>`).join("");
 const kind=w.building_type?"Consultation request":"Quotation request";
-dlg.innerHTML=`<h2>${esc(w.title)}</h2><p class="m">${esc([w.location,w.year].filter(Boolean).join(", "))}</p><div class="gal">${(w.images||[]).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div><p>${esc(w.description)}</p>${meta?`<div class="info">${meta}</div>`:""}<div class="btns"><a class="btn sm" href="#/profile/${w.profile_id}" data-act="close">View profile</a>${own?"":`<a class="btn sm acc" href="#/profile/${w.profile_id}?contact=1&kind=${encodeURIComponent(kind)}" data-act="close">${w.building_type?"Request consultation":"Request quotation"}</a>`}${me&&!own?`<button class="btn sm line" data-act="fav" data-id="${w.id}">${fav?"Saved":"Save"}</button>`:""}<button class="btn sm line" data-act="close">Close</button></div>`;dlg.showModal()}
+dlg.innerHTML=`<h2>${esc(w.title)}</h2><p class="m">${esc([w.location,w.year].filter(Boolean).join(", "))}</p><div class="gal">${(w.images||[]).map(u=>`<img data-lb src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join("")}</div><p>${esc(w.description)}</p>${meta?`<div class="info">${meta}</div>`:""}<div class="btns"><a class="btn sm" href="#/profile/${w.profile_id}" data-act="close">View profile</a>${own?"":`<a class="btn sm acc" href="#/profile/${w.profile_id}?contact=1&kind=${encodeURIComponent(kind)}" data-act="close">${w.building_type?"Request consultation":"Request quotation"}</a>`}${me&&!own?`<button class="btn sm line" data-act="fav" data-id="${w.id}">${fav?"Saved":"Save"}</button>`:""}<button class="btn sm line" data-act="close">Close</button></div>`;dlg.showModal()}
 
 async function profile(id,q){
 const[a,b,c]=await Promise.all([sb.from("profiles").select("*").eq("id",id).maybeSingle(),sb.from("portfolio").select("*").eq("profile_id",id).order("created_at",{ascending:false}),sb.from("reviews").select("*").eq("profile_id",id).order("created_at",{ascending:false})]);
@@ -244,19 +239,9 @@ const TITLES={list:"Browse",projects:"Projects and jobs",login:"Log in",register
 function announce(){const el=document.querySelector("#ann");if(el)el.innerHTML=ANN.map(x=>`<div class="annb"><b>${esc(x.title)}</b> ${esc(x.body)}</div>`).join("")}
 async function route(){if(!sb)return msg("<h1>Almost ready</h1><p>Open js/config.js and paste your Supabase URL and anon key. See SETUP.md.</p>");
 const[path,qs]=location.hash.slice(2).split("?"),[v,a]=path.split("/");document.title=(TITLES[v]?TITLES[v]+" | ":"")+"Cytadel: The Built Environment, Connected";app.innerHTML='<div class="wrap"><p>Loading...</p></div>';
-try{await (views[v||"home"]||home)(a,new URLSearchParams(qs||""))}catch(e){msg(`<p>Something went wrong: ${esc(e.message)}</p>`)}nav();announce();reveal();if(typeof updateMsgBadge==="function")updateMsgBadge();document.body.classList.toggle("inchat",v==="chat");scrollTo(0,0);document.querySelectorAll(".navic[data-route]").forEach(b=>b.classList.toggle("active",b.dataset.route===(v||"")))}
-async function updateNotifBadge(){const dot=document.querySelector("#ndot");if(!dot)return;if(!me){dot.hidden=true;return}const n=(me.newEnq||0);if(n>0){dot.hidden=false;dot.textContent=n>9?"9+":n}else dot.hidden=true}
-async function openNotifs(){if(!me){dlg.innerHTML=`<h2>Notifications</h2><p class="small">Log in to see your notifications.</p><p><a class="btn sm" href="#/login" data-act="close">Log in</a></p>`;dlg.showModal();return}
-const[en,rv,vr]=await Promise.all([sb.from("enquiries").select("*").eq("to_profile",me.id).order("created_at",{ascending:false}).limit(10),
-me.p.is_professional?sb.from("reviews").select("*").eq("profile_id",me.id).order("created_at",{ascending:false}).limit(5):{data:[]},
-me.p.is_professional?sb.from("verification_requests").select("*").eq("profile_id",me.id).in("status",["approved","rejected","more_info"]).order("reviewed_at",{ascending:false}).limit(3):{data:[]}]);
-const ap=(await sb.from("job_applications").select("*,jobs(title,employer)").order("created_at",{ascending:false}).limit(10)).data||[];
-const apItems=ap.flatMap(a=>{const t=a.jobs&&a.jobs.title||"a job";if(a.applicant===me.id)return a.status==="Submitted"?[]:[{t:a.updated_at,h:`Your application for ${esc(t)} is now ${esc(a.status)}`}];return a.jobs&&a.jobs.employer===me.id&&a.status==="Submitted"?[{t:a.created_at,h:`New application for ${esc(t)}`,s:a.applicant_name}]:[]});
-const items=[...apItems,...en.data.map(e=>({t:e.created_at,h:`New ${esc(e.kind).toLowerCase()} from ${esc(e.name)}`,s:e.project_location})),
-...(rv.data||[]).map(r=>({t:r.created_at,h:`New review: ${"★".repeat(r.rating)}`,s:r.comment})),
-...(vr.data||[]).map(r=>({t:r.reviewed_at||r.created_at,h:r.status==="approved"?"Your verification was approved":r.status==="rejected"?"Your verification was not approved":"More information needed for your verification",s:r.note}))
-].sort((a,b)=>new Date(b.t)-new Date(a.t));
-dlg.innerHTML=`<h2>Notifications</h2>${items.length?items.map(x=>`<div class="notif"><b>${x.h}</b>${x.s?`<p>${esc(x.s)}</p>`:""}<p class="small">${timeago(x.t)}</p></div>`).join(""):'<p class="small">No notifications yet.</p>'}<p><button class="btn line sm" data-act="close">Close</button></p>`;dlg.showModal()}
+try{await (views[v||"home"]||home)(a,new URLSearchParams(qs||""))}catch(e){msg(`<p>Something went wrong: ${esc(e.message)}</p>`)}nav();announce();reveal();if(typeof updateMsgBadge==="function")updateMsgBadge();updateNotifBadge();document.body.classList.toggle("inchat",v==="chat");scrollTo(0,0);document.querySelectorAll(".navic[data-route]").forEach(b=>b.classList.toggle("active",b.dataset.route===(v||"")))}
+async function updateNotifBadge(){return refreshNotifBadge()}
+async function openNotifs(){return openNotifPanel()}
 const run=async f=>{try{await f()}catch(e){toast(e.message||"Something went wrong")}};
 addEventListener("hashchange",route);
 const upd=(t,id,o)=>sb.from(t).update(o).eq("id",id).then(r=>{if(r.error)throw r.error});
@@ -275,13 +260,10 @@ locsettings:()=>{const l=getLoc(),cur=l&&l.state;dlg.innerHTML=`<h2>Location set
 clearimg:b=>{const c=b.closest(".composer"),i=c.querySelector("input[type=file]"),p=c.querySelector(".cprev");i.value="";p.hidden=true;p.innerHTML=""},
 discover:()=>go("#/discover"),
 notifs:()=>run(openNotifs),
-like:async b=>{if(!me)return go("#/login");const id=b.dataset.id,on=b.classList.contains("on");
+like:async b=>{if(!me)return go("#/login");if(b.dataset.busy)return;b.dataset.busy="1";try{const id=b.dataset.id,on=b.classList.contains("on");
 if(on){const{error}=await sb.from("post_likes").delete().eq("post_id",id).eq("user_id",me.id);if(error)throw error}
 else{const{error}=await sb.from("post_likes").insert({post_id:id});if(error)throw error}
-const n=+(b.textContent.match(/\d+/)||[0])[0]+(on?-1:1);b.classList.toggle("on");b.innerHTML=`${ic("heart")} ${n||""} Like`},
-togglecmt:b=>{const box=document.querySelector(`[data-cmts="${b.dataset.id}"]`);if(box)box.hidden=!box.hidden},
-allcmts:async b=>{const id=b.dataset.id,{data}=await sb.from("post_comments").select("*,profiles!post_comments_author_fkey(full_name,avatar_url)").eq("post_id",id).order("created_at");const box=document.querySelector(`[data-cmts="${id}"]`);if(!box)return;const form=box.querySelector("form");box.innerHTML=(data||[]).map(commentRow).join("")+(form?form.outerHTML:"")},
-sharepost:async b=>{const url=location.origin+location.pathname+"#/post/"+b.dataset.id;try{await navigator.clipboard.writeText(url);toast("Link copied")}catch{toast(url)}},
+const c=b.querySelector(".pc"),n=Math.max(0,(+c.textContent||0)+(on?-1:1));c.textContent=n||"";b.classList.toggle("on");b.setAttribute("aria-pressed",on?"false":"true");if(!on){b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),400)}}finally{delete b.dataset.busy}},
 postmenu:b=>{const id=b.dataset.id,own=b.dataset.own==="1";dlg.innerHTML=`<h2>Post options</h2><div class="btns">${own||(me&&me.p.is_admin)?`<button class="btn sm line" data-act="delpost2" data-id="${id}">Delete post</button>`:""}${own?"":`<button class="btn sm line" data-act="startchat" data-id="${b.dataset.author}">Message author</button><button class="btn sm line" data-act="reportpost" data-id="${id}">Report post</button>`}<button class="btn sm line" data-act="close">Cancel</button></div>`;dlg.showModal()},
 delpost2:async b=>{if(!confirm("Delete this post?"))return;const{error}=await sb.from("social_posts").delete().eq("id",b.dataset.id);if(error)throw error;dlg.close();route()},
 reportpost:async b=>{const r=prompt("Why are you reporting this post?");if(!r)return;const{error}=await sb.from("reports").insert({target_type:"social_post",target_id:b.dataset.id,reason:r});if(error)throw error;dlg.close();toast("Thank you. An administrator will review it.")},
@@ -356,12 +338,10 @@ cat:async(f,d)=>{const{error}=await sb.from("categories").insert({type:d.type,na
 ann:async(f,d)=>{const{error}=await sb.from("announcements").insert({title:d.title,body:d.body});if(error)throw error;route()},
 newpost:async(f,d,fd)=>{const img=fd.get("image");const vid=fd.get("video");if(!(d.text||"").trim()&&!(img&&img.size)&&!(vid&&vid.size))throw new Error("Write something or add a photo or video");let images=[],video=null;if(img&&img.size)images=[await upload(img,"post")];
 if(vid&&vid.size){if(vid.size>41943040)throw new Error("That video is over 40 MB. Trim or compress it and try again.");toast("Uploading video...");const ext=((vid.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,4))||"mp4",path=`${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;const{error:ve}=await sb.storage.from("videos").upload(path,vid,{contentType:vid.type||"video/mp4"});if(ve)throw ve;video=sb.storage.from("videos").getPublicUrl(path).data.publicUrl}
-const{error}=await sb.from("social_posts").insert({text:(d.text||"").trim(),images,video,location:d.location||null});if(error)throw error;const sh=document.querySelector("#postsheet");if(sh&&sh.open)sh.close();toast("Posted");route()},
-comment:async(f,d)=>{const{error}=await sb.from("post_comments").insert({post_id:f.dataset.id,text:d.text});if(error)throw error;f.reset();
-const{data}=await sb.from("post_comments").select("*,profiles!post_comments_author_fkey(full_name,avatar_url)").eq("post_id",f.dataset.id).order("created_at");
-const box=document.querySelector(`[data-cmts="${f.dataset.id}"]`);if(box){box.hidden=false;box.innerHTML=(data||[]).slice(-2).map(commentRow).join("")+((data||[]).length>2?`<button class="btn sm line" data-act="allcmts" data-id="${f.dataset.id}">View all ${data.length} comments</button>`:"")+f.outerHTML}}};
+const{error}=await sb.from("social_posts").insert({text:(d.text||"").trim(),images,video,location:d.location||null});if(error)throw error;const sh=document.querySelector("#postsheet");if(sh&&sh.open)sh.close();toast("Posted");route()}};
 if(typeof jobsInit==="function")jobsInit();
 if(typeof chatInit==="function")chatInit();
+if(typeof socialInit==="function")socialInit();
 if(typeof aiInit==="function")aiInit();
 document.addEventListener("click",e=>{if(e.target.closest("#nav a"))document.body.classList.remove("nav-open");
 let b=e.target.closest("[data-work]");if(b){openWork(+b.dataset.work);return}

@@ -41,3 +41,7 @@ Automatic NIN checking needs a paid identity-verification provider and a server 
 3. Vercel > your project > Settings > Environment Variables, add: GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY (same values as js/config.js). Optional: GEMINI_MODEL (a model name shown in AI Studio), AI_DAILY_LIMIT (default 40 questions per user per day).
 4. Redeploy (push any change, or Deployments > Redeploy). Environment variables only apply to new deployments.
 The key stays on the server in api/ai.js and is never sent to the browser.
+
+
+## Stage 10 (reposts and original-quality photos)
+Run supabase/migration-stage10-repost-quality.sql once in the Supabase SQL Editor. Reposts work without it (they copy the post), but the SQL makes them proper reposts and allows full-size photos.

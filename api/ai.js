@@ -81,11 +81,11 @@ module.exports=async(req,res)=>{
  const T1=Date.now();
  let contents=(Array.isArray(h)?h:[]).map(x=>({role:x.role==="assistant"?"model":"user",parts:[{text:String(x.content).slice(0,3000)}]}));while(contents.length&&contents[0].role!=="user")contents.shift();
  const saveUser=sb("ai_messages",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({role:"user",kind:mode,content:message||"[file]"})}).catch(()=>null);
- let text=message;
+ let text=message||(b.file?"Please look at the attached file and tell me what it shows. If it is a drawing, plan, document or site photo, explain what matters for the built environment.":message);
  if(mode==="post"){const act={write:"Write a post about:",improve:"Improve this post, keeping the facts:",shorten:"Shorten this post, keeping the key facts:"}[b.action]||"Write a post about:";text=`${act}\n${message}${b.text?"\n\nCurrent draft:\n"+String(b.text).slice(0,3000):""}`}
  else if(screen)text=`[Page the user is viewing]\n${screen}\n\n[Question]\n${message||"Please analyse the attached file."}`;
  const parts=[{text}];
- const f=b.file;if(mode==="chat"&&f&&f.data&&/^(image\/(jpeg|png|webp)|application\/pdf|text\/(plain|csv))$/.test(f.mime)&&String(f.data).length<4200000)parts.push({inlineData:{mimeType:f.mime,data:f.data}});
+ const f=b.file;if(mode==="chat"&&f&&f.data){if(!/^(image\/(jpeg|png|webp)|application\/pdf|text\/(plain|csv))$/.test(String(f.mime)))return res.status(415).json({error:"Attach a JPG, PNG or WebP image, a PDF, or a TXT or CSV file."});if(String(f.data).length>=4200000)return res.status(413).json({error:"That file is too large. Try a smaller image or PDF."});parts.push({inlineData:{mimeType:f.mime,data:f.data}})}
  contents.push({role:"user",parts});
  try{const reply=await callGemini(mode==="post"?POST_SYSTEM:SYSTEM,contents,GK);const T2=Date.now();await saveUser;console.log(`Cytadel AI timing: supabase ${T1-T0}ms, gemini ${T2-T1}ms`);
   await sb("ai_messages",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({role:"assistant",kind:mode,content:reply.slice(0,8000)})});
