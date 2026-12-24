@@ -48,3 +48,6 @@ Run supabase/migration-stage10-repost-quality.sql once in the Supabase SQL Edito
 
 ## Stage 11 (follow, saved posts, member profiles, messages repair)
 Run supabase/migration-stage11-profiles-follow-messages.sql once in the Supabase SQL Editor.
+
+## Stage 12 (applicants)
+Run supabase/migration-stage12-applicants.sql once (needs stage 11 first).

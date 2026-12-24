@@ -45,7 +45,7 @@ fw.forEach(f=>out.push({t:f.created_at,k:"user",h:`${esc((f.profiles&&f.profiles
 en.forEach(e=>out.push({t:e.created_at,k:"clipboard",h:`New ${esc(e.kind||"enquiry").toLowerCase()} from ${esc(e.name||"someone")}`,s:e.project_location,href:"#/dashboard"}));
 rv.forEach(r=>out.push({t:r.created_at,k:"star",h:`New review: ${"★".repeat(r.rating||0)}`,s:r.comment,href:"#/dashboard"}));
 vr.forEach(r=>out.push({t:r.reviewed_at||r.created_at,k:"shield",h:r.status==="approved"?"Your verification was approved":r.status==="rejected"?"Your verification was not approved":"More information needed for your verification",s:r.note,href:"#/dashboard"}));
-ap.forEach(a=>{const t=(a.jobs&&a.jobs.title)||"a job";if(a.applicant===uid){if(a.status!=="Submitted")out.push({t:a.updated_at||a.created_at,k:"briefcase",h:`Your application for ${esc(t)} is now ${esc(a.status)}`,href:"#/myjobs"})}else if(a.jobs&&a.jobs.employer===uid&&a.status==="Submitted")out.push({t:a.created_at,k:"briefcase",h:`New application for ${esc(t)}`,s:a.applicant_name,href:"#/myjobs"})});
+ap.forEach(a=>{const t=(a.jobs&&a.jobs.title)||"a job";if(a.applicant===uid){if(a.status!=="Submitted")out.push({t:a.updated_at||a.created_at,k:"briefcase",h:`Your application for ${esc(t)} is now ${esc(a.status)}`,href:"#/myjobs?tab=applied"})}else if(a.jobs&&a.jobs.employer===uid&&a.status==="Submitted")out.push({t:a.created_at,k:"briefcase",h:`New application for ${esc(t)}`,s:a.applicant_name,href:"#/applicants/"+a.job_id})});
 const ids=mine.map(x=>x.id),snip=id=>{const p=mine.find(x=>x.id===id);const t=((p&&p.text)||"").replace(/\s+/g," ").trim();return t?`"${esc(t.slice(0,60))}${t.length>60?"...":""}"`:"your post"};
 if(ids.length){const[lk,cm,rp]=await Promise.all([
 val(sb.from("post_likes").select("post_id,user_id,created_at").in("post_id",ids).neq("user_id",uid).order("created_at",{ascending:false}).limit(80)),
@@ -145,8 +145,8 @@ const ids=(r.data||[]).map(x=>x.post_id);let posts=[];
 if(ids.length){const pr=await sb.from("social_posts").select("*,"+PROF).in("id",ids);const order=Object.fromEntries(ids.map((x,i)=>[x,i]));posts=await enrichPosts((pr.data||[]).sort((a,b)=>order[a.id]-order[b.id]))}
 app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><h1 style="font-size:1.3rem">Saved posts</h1>${posts.length?posts.map(socialCard).join(""):`<div class="empty cempty">${ic("clipboard")}<h3>Nothing saved yet</h3><p>Open a post's menu and tap Save post.</p></div>`}</div>`}
 function socialInit2(){
-Object.assign(views,{user:memberPage,people:peoplePage,saved:savedPage});
-Object.assign(TITLES,{user:"Profile",people:"People",saved:"Saved posts"});
+Object.assign(views,{user:memberPage,people:peoplePage,saved:savedPage,settings:settingsPage});
+Object.assign(TITLES,{user:"Profile",people:"People",saved:"Saved posts",settings:"Settings"});
 Object.assign(ACT,{
 feedtab:b=>{window.FEEDTAB=b.dataset.t;try{sessionStorage.setItem("cy_feedtab",b.dataset.t)}catch{}route()},
 follow:async b=>{if(!me)return go("#/login");if(b.dataset.busy)return;b.dataset.busy="1";try{const id=b.dataset.id,on=b.dataset.on==="1";
@@ -162,4 +162,14 @@ membermenu:b=>{const id=b.dataset.id,bl=b.dataset.blocked==="1";dlg.innerHTML=`<
 blockmember:async b=>{const{error}=await sb.from("blocks").insert({blocked:b.dataset.id});if(error)throw error;dlg.close();toast("Blocked");route()},
 unblockmember:async b=>{const{error}=await sb.from("blocks").delete().eq("blocked",b.dataset.id);if(error)throw error;dlg.close();toast("Unblocked");route()},
 reportmember:async b=>{const r=prompt("Why are you reporting this person?");if(!r)return;const{error}=await sb.from("reports").insert({target_type:"profile",target_id:b.dataset.id,reason:r});if(error)throw error;dlg.close();toast("Thank you. An administrator will review it.")}});
-Object.assign(FORM,{peoplesearch:async(f,d)=>{go("#/people?q="+encodeURIComponent((d.q||"").trim()))}})}
+Object.assign(FORM,{peoplesearch:async(f,d)=>{go("#/people?q="+encodeURIComponent((d.q||"").trim()))},
+setpass:async(f,d)=>{if(d.password!==d.again)throw new Error("The two passwords do not match.");if(String(d.password).length<8)throw new Error("Use at least 8 characters.");const{error}=await sb.auth.updateUser({password:d.password});if(error)throw error;f.reset();toast("Password changed")}})}
+
+/* ---------- account settings ---------- */
+function settingsPage(){if(!me)return location.hash="#/login";const p=me.p||{},row=(l,v)=>`<div class="srow"><span>${l}</span><b>${v?esc(v):'<i class="small">Not added</i>'}</b></div>`,joined=p.created_at?new Date(p.created_at).toLocaleDateString([],{day:"numeric",month:"long",year:"numeric"}):"";
+app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><h1 style="font-size:1.3rem">Settings</h1>
+<section class="box sbox"><h2>Account</h2>${row("Email",me.email)}${row("Name",p.full_name)}${row("Phone",p.phone)}${row("Location",[p.city,p.state].filter(Boolean).join(", "))}${row("Account type",p.is_admin?"Administrator":p.is_professional?"Professional"+(p.category?" ("+p.category+")":""):"Member")}${row("Member since",joined)}<div class="btns"><a class="btn sm" href="#/dashboard">Edit my profile</a><a class="btn sm line" href="#/user/${me.id}">View my public profile</a></div></section>
+<section class="box sbox"><h2>Password</h2><form data-form="setpass"><label for="np">New password (at least 8 characters)</label><input id="np" name="password" type="password" minlength="8" autocomplete="new-password" required><label for="np2">Confirm new password</label><input id="np2" name="again" type="password" minlength="8" autocomplete="new-password" required><p></p><button class="btn sm">Change password</button></form></section>
+<section class="box sbox"><h2>My activity</h2><div class="slinks"><a href="#/myjobs?tab=posted">Jobs I posted and applicants</a><a href="#/myjobs?tab=applied">My job applications</a><a href="#/saved">Saved posts</a><a href="#/messages">Messages</a></div></section>
+<section class="box sbox"><h2>Privacy and legal</h2><div class="slinks"><a href="#/privacy">Privacy policy</a><a href="#/terms">Terms of use</a><a href="#" data-act="locsettings">Location settings</a></div></section>
+<section class="box sbox"><button class="btn line full" data-act="logout">Log out</button></section></div>`}

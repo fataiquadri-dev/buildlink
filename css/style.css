@@ -328,3 +328,19 @@ dialog.aisheet{height:var(--vvh,100%);max-height:var(--vvh,100%);margin:0 auto a
 .mact{justify-content:center;margin-top:14px}.mjoin{margin:12px 0 0}
 .msec{font-size:1.05rem;margin:4px 2px 10px}
 .peoplesrch{display:flex;gap:8px;margin:12px 0 16px}.peoplesrch input{flex:1;border-radius:99px}
+/* jobs manager + settings */
+.jtabs{overflow-x:auto;border-radius:16px;margin:12px 0 16px;scrollbar-width:none}.jtabs::-webkit-scrollbar{display:none}
+.jtabs a{flex:none;text-decoration:none;text-align:center;border-radius:99px;padding:9px 14px;font:700 .84rem var(--f);color:var(--mut);white-space:nowrap}
+.jtabs a.on{background:var(--b6);color:#fff}.jtabs a i{font-style:normal;background:rgba(11,27,51,.1);border-radius:99px;padding:1px 7px;margin-left:4px;font-size:.74rem}.jtabs a.on i{background:rgba(255,255,255,.25)}
+.jobmgr{max-width:none;margin-bottom:14px}.jobmgr h3{margin:6px 0 2px}.jobmgr h3 a{color:var(--n8);text-decoration:none}
+.appsum{margin:8px 0 12px;font-size:.9rem}
+.appstats{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.appstats::-webkit-scrollbar{display:none}
+.appstats a{flex:none;min-width:74px;text-align:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;color:var(--ink)}.appstats a b{display:block;font-size:1.1rem;color:var(--n8)}.appstats a span{font-size:.72rem;color:var(--mut)}
+.appstats a.on{background:var(--b6);border-color:var(--b6)}.appstats a.on b,.appstats a.on span{color:#fff}
+.appc{background:#fff;border:1px solid var(--line);border-radius:var(--rmd);padding:14px;margin-bottom:12px;box-shadow:var(--sh1)}
+.apph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.appjp{background:var(--bg);border-radius:12px;padding:10px 12px;margin:6px 0 8px}.appjp p{margin:0 0 6px}
+.appc .inl{display:flex;gap:8px;margin-top:10px}
+.sbox{max-width:none;margin-bottom:14px}.sbox h2{margin-top:0}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}.srow span{color:var(--mut)}.srow b{text-align:right;overflow-wrap:anywhere;font-weight:600}
+.slinks{display:grid}.slinks a{padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--n8);font-weight:600}.slinks a:last-child{border-bottom:0}
