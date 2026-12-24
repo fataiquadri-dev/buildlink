@@ -344,3 +344,7 @@ dialog.aisheet{height:var(--vvh,100%);max-height:var(--vvh,100%);margin:0 auto a
 .sbox{max-width:none;margin-bottom:14px}.sbox h2{margin-top:0}
 .srow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}.srow span{color:var(--mut)}.srow b{text-align:right;overflow-wrap:anywhere;font-weight:600}
 .slinks{display:grid}.slinks a{padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--n8);font-weight:600}.slinks a:last-child{border-bottom:0}
+/* movable AI button + apply dialog */
+#aifab{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+#aifab.dragging{cursor:grabbing;transform:scale(1.12);transition:none;box-shadow:0 16px 36px -8px rgba(11,27,51,.6)}
+#dlg{max-height:92vh;overflow-y:auto}

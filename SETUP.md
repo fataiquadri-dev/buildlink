@@ -51,3 +51,6 @@ Run supabase/migration-stage11-profiles-follow-messages.sql once in the Supabase
 
 ## Stage 12 (applicants)
 Run supabase/migration-stage12-applicants.sql once (needs stage 11 first).
+
+## Stage 13 (job photos and old job posts)
+Run supabase/migration-stage13-job-photos.sql once.
