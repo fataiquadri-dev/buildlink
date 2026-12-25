@@ -64,7 +64,7 @@ const SPB=()=>{const q=sb.from("social_posts").select("*,profiles!social_posts_a
 const[sp,pj,jb]=await Promise.all([
 (tag?sb.from("social_posts").select("*,profiles!social_posts_author_fkey(full_name,avatar_url,is_admin)").ilike("text","%#"+clean(tag)+"%").order("created_at",{ascending:false}).limit(40):SPB().order("created_at",{ascending:false}).limit(25)),
 fids?Promise.resolve({data:[]}):sb.from("posts").select("*").order("created_at",{ascending:false}).limit(10),
-fids?Promise.resolve({data:[]}):sb.from("jobs").select("*").eq("status","open").order("created_at",{ascending:false}).limit(6)]);
+Promise.resolve({data:[]})]);
 const ids=(sp.data||[]).map(x=>x.id);
 let likes=[],cmts=[],origs={};
 const rids=[...new Set((sp.data||[]).map(x=>x.repost_of).filter(Boolean))];

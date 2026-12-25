@@ -165,7 +165,7 @@ reportmember:async b=>{const r=prompt("Why are you reporting this person?");if(!
 Object.assign(FORM,{peoplesearch:async(f,d)=>{go("#/people?q="+encodeURIComponent((d.q||"").trim()))}})}
 
 /* ---------- account settings ---------- */
-function settingsPage(){if(!me)return location.hash="#/login";const p=me.p||{},row=(l,v)=>`<div class="srow"><span>${l}</span><b>${v?esc(v):'<i class="small">Not added</i>'}</b></div>`,joined=p.created_at?new Date(p.created_at).toLocaleDateString([],{day:"numeric",month:"long",year:"numeric"}):"";
+function settingsPage(){if(!me)return location.hash="#/login";const p=me.p||{},row=(l,v)=>`<div class="setrow"><span>${l}</span><b>${v?esc(v):'<i class="small">Not added</i>'}</b></div>`,joined=p.created_at?new Date(p.created_at).toLocaleDateString([],{day:"numeric",month:"long",year:"numeric"}):"";
 app.innerHTML=`<div class="wrap" style="max-width:640px;padding-top:20px"><h1 style="font-size:1.3rem">Settings</h1>
 <section class="box sbox"><h2>Account</h2>${row("Email",me.email)}${row("Name",p.full_name)}${row("Phone",p.phone)}${row("Location",[p.city,p.state].filter(Boolean).join(", "))}${row("Account type",p.is_admin?"Administrator":p.is_professional?"Professional"+(p.category?" ("+p.category+")":""):"Member")}${row("Member since",joined)}<div class="btns"><a class="btn sm" href="#/dashboard">Edit my profile</a><a class="btn sm line" href="#/user/${me.id}">View my public profile</a></div></section>
 

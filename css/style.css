@@ -82,7 +82,7 @@ dialog{border:0;padding:22px;border-radius:20px;max-width:560px;width:calc(100% 
 #app>*:not(.rv){animation:rise .5s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,.deco{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
-.ph{background:linear-gradient(135deg,#1B4DB8,#0B1B33);color:rgba(255,255,255,.88);display:grid;place-items:center}.thumb.ph .ic{width:44px;height:44px}.av.ph .ic{width:46px;height:46px}.dh .av.ph .ic{width:32px;height:32px}
+.thumb.ph,.av.ph,.pa.ph{background:linear-gradient(135deg,#1B4DB8,#0B1B33);color:rgba(255,255,255,.88);display:grid;place-items:center}.thumb.ph .ic{width:44px;height:44px}.av.ph .ic{width:46px;height:46px}.dh .av.ph .ic{width:32px;height:32px}
 .lead2{color:var(--mut);margin:-4px 0 14px;max-width:46em}.fw{grid-column:1/-1}.fa{display:flex;gap:8px;flex-wrap:wrap}.hint{margin:0 0 6px}.count{font-weight:700;color:var(--n8);margin:10px 0 14px}
 .pc .top2{display:flex;gap:12px;padding:16px 16px 0}.pa{width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none}.pa.ph .ic{width:28px;height:28px}.pi{min-width:0}.pi h3{margin:2px 0}
 .pc .cb{padding-top:10px}.bio{margin:4px 0;font-size:.9rem;color:#33405A;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -342,7 +342,7 @@ dialog.aisheet{height:var(--vvh,100%);max-height:var(--vvh,100%);margin:0 auto a
 .appjp{background:var(--bg);border-radius:12px;padding:10px 12px;margin:6px 0 8px}.appjp p{margin:0 0 6px}
 .appc .inl{display:flex;gap:8px;margin-top:10px}
 .sbox{max-width:none;margin-bottom:14px}.sbox h2{margin-top:0}
-.srow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}.srow span{color:var(--mut)}.srow b{text-align:right;overflow-wrap:anywhere;font-weight:600}
+.setrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}.setrow span{color:var(--mut)}.setrow b{text-align:right;overflow-wrap:anywhere;font-weight:600}
 .slinks{display:grid}.slinks a{padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--n8);font-weight:600}.slinks a:last-child{border-bottom:0}
 /* movable AI button + apply dialog */
 #aifab{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
@@ -356,3 +356,81 @@ dialog.aisheet{height:var(--vvh,100%);max-height:var(--vvh,100%);margin:0 auto a
 .fgrid{display:grid;gap:12px;margin-top:12px}@media (min-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
 .jtabs.two a{flex:1}.jtabs.two{overflow:visible}
 .cvdet{max-width:none;margin-top:18px}.cvdet summary{cursor:pointer;font-weight:700;font-size:1.05rem;color:var(--n8)}
+
+/* ===== compact scale: smaller, neater tools ===== */
+body{font-size:15px;line-height:1.55}
+h1{font-size:clamp(1.45rem,5vw,2rem)}
+h2{font-size:clamp(1.1rem,3.4vw,1.4rem)}
+h3{font-size:1rem}
+label{font-size:.82rem;font-weight:600;margin:10px 0 4px}
+.wrap{padding-left:14px;padding-right:14px}
+input,select,textarea{padding:9px 12px;font-size:.92rem;border-radius:11px}
+.btn{padding:9px 16px;font-size:.86rem;border-radius:11px}
+.btn.sm{padding:7px 13px;font-size:.82rem}
+@media(max-width:700px){
+ input,select,textarea,.btn{min-height:40px;font-size:15px}.btn.sm{min-height:36px;font-size:14px}.btn{padding:9px 16px}
+ .iconnav .ib{width:34px;height:34px;border-radius:11px}.iconnav .ib svg{width:19px;height:19px}
+ .navic.active::after{bottom:-7px;width:4px;height:4px}
+ .dot{min-width:17px;height:17px;font-size:.6rem;top:-5px;right:-5px}
+ .box{padding:14px}
+}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px}}
+.composer{padding:10px 12px;border-radius:16px;margin-bottom:12px}
+.composer .pill{font-size:.88rem;padding:9px 14px}
+.composer .pav,.composer .av{width:36px;height:36px}
+.post{margin-bottom:12px}
+.post .ph{padding:11px 14px 4px}
+.pav{width:38px;height:38px;font-size:.85rem}
+.pname{font-size:.9rem}.ptime{font-size:.74rem}
+.ptxt{font-size:.92rem;line-height:1.55;padding:2px 14px 10px;margin:0}
+.pbar button{padding:9px 6px;font-size:.8rem;gap:5px}.pbar .ic{width:18px;height:18px}
+.ftabs{padding:3px;margin-bottom:10px}.ftabs button{padding:7px 10px;font-size:.82rem}
+.mrow{padding:9px 12px;gap:10px;margin-bottom:6px}.mrow .cav{width:40px;height:40px}.mrow .mt b{font-size:.9rem}.mrow .mt span{font-size:.82rem}
+.jtop .btn{padding:10px 8px}
+.sheetform textarea{font-size:.98rem;min-height:160px}
+.srow{padding:11px 14px;font-size:.9rem;gap:10px}.srow .ic{width:20px;height:20px}
+.shead{padding:8px 12px}.suser{padding:10px 14px 4px}
+.aihead{padding:10px 12px}.aitit h2,.aihead h2{font-size:1.05rem}.aihead p{font-size:.78rem}
+.aiintro{padding:22px 10px}.aiintro h3{font-size:1.05rem}.aiintro p{font-size:.88rem}
+.aimsg{font-size:.88rem;padding:8px 11px}
+.aichips{padding:6px 10px}.aichips button{font-size:.78rem;padding:6px 10px}
+.aiform{padding:6px 10px 10px}.aictx{font-size:.8rem}
+.cmt2 p{font-size:.88rem}.cshead{padding:11px 14px}
+.notif2 b{font-size:.88rem}.notif2 .nic{width:34px;height:34px}
+.mhero{padding:16px 14px}.mhero .mav{width:76px;height:76px}.mhero h1{font-size:1.15rem}
+.srow.aibtn{width:100%;background:none;border:0;border-top:1px solid var(--line);font:600 .9rem var(--f);text-align:left}
+/* v22: readable post headers (the .ph placeholder gradient was leaking into post headers) */
+.post .ph{background:#fff;color:var(--ink);display:flex;place-items:normal;align-items:center}
+.post .ph .pname{color:var(--n8)}
+.post .ph .ptime{color:var(--mut)}
+.post .pav{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+.post .more{color:var(--mut)}
+/* v22: compact interface on phones so everything has breathing room */
+@media (max-width:640px){
+ html{font-size:14.5px}
+ body{font-size:1rem}
+ .wrap{padding-left:12px;padding-right:12px}
+ .bar{height:56px}
+ .iconnav .ib{width:32px;height:32px;border-radius:10px}
+ .iconnav .ib svg{width:17px;height:17px}
+ .iconnav .ib .dot{top:-5px;right:-5px}
+ .ib{width:32px;height:32px}
+ .btn{min-height:38px;padding:8px 14px;font-size:14px}
+ .btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+ .composer{padding:9px 11px;margin-bottom:10px}
+ .composer.launch .pill{padding:8px 12px;font-size:.9rem}
+ .composer .cav,.composer .pav,.composer .av{width:34px;height:34px}
+ .ftabs{margin-bottom:10px}.ftabs button{padding:7px 10px;font-size:.82rem}
+ .post{margin-bottom:10px;border-radius:14px}
+ .post .ph{padding:10px 12px 2px}
+ .pav{width:36px;height:36px}
+ .ptxt{font-size:.92rem;padding:4px 12px 8px;line-height:1.5}
+ .pbar button{padding:8px 4px;font-size:.78rem}
+ .pbar .ic{width:17px;height:17px}
+ .box{padding:14px;border-radius:16px}
+ h1{font-size:1.2rem}
+ #aifab{width:48px;height:48px}
+ #aifab svg{width:22px;height:22px}
+ .jtop .btn{padding:10px 8px}
+ .mrow{padding:10px 12px}
+}
