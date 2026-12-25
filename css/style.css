@@ -348,3 +348,11 @@ dialog.aisheet{height:var(--vvh,100%);max-height:var(--vvh,100%);margin:0 auto a
 #aifab{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 #aifab.dragging{cursor:grabbing;transform:scale(1.12);transition:none;box-shadow:0 16px 36px -8px rgba(11,27,51,.6)}
 #dlg{max-height:92vh;overflow-y:auto}
+/* jobs page layout */
+.jtop{margin:4px 0 14px;display:flex;gap:10px}.jtop .btn{flex:1;text-align:center;padding:13px 10px}
+.jsearch{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:6px}.jsearch input{border-radius:99px}
+.morefilters{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:var(--rmd);padding:10px 14px}
+.morefilters summary{cursor:pointer;font-weight:700;color:var(--n8);list-style:none}.morefilters summary::-webkit-details-marker{display:none}.morefilters summary::after{content:"+";float:right;font-size:1.2rem;line-height:1}.morefilters[open] summary::after{content:"\2212"}
+.fgrid{display:grid;gap:12px;margin-top:12px}@media (min-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
+.jtabs.two a{flex:1}.jtabs.two{overflow:visible}
+.cvdet{max-width:none;margin-top:18px}.cvdet summary{cursor:pointer;font-weight:700;font-size:1.05rem;color:var(--n8)}
