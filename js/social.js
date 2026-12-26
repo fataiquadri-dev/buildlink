@@ -73,7 +73,7 @@ repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7
 link:'<path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>',
 send:'<path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4Z"/>',
 star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1Z"/>',
-check:'<path d="M20 6 9 17l-5-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'});
+check:'<path d="M20 6 9 17l-5-5"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',plus:'<path d="M12 5v14M5 12h14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'});
 document.body.insertAdjacentHTML("beforeend",'<dialog id="cmtsheet" class="cmtsheet" aria-label="Comments"></dialog><dialog id="sharesheet" class="cmtsheet" aria-label="Share post"></dialog><dialog id="lightbox" class="lightbox" aria-label="Image viewer"></dialog>');
 /* keep sheets above the on-screen keyboard */
 if(window.visualViewport){const f=()=>{const v=visualViewport,r=document.documentElement.style;r.setProperty("--vvh",v.height+"px");r.setProperty("--kb",Math.max(0,innerHeight-v.height-v.offsetTop)+"px")};visualViewport.addEventListener("resize",f);visualViewport.addEventListener("scroll",f);f()}
